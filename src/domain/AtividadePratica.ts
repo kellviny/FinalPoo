@@ -48,6 +48,10 @@ export class AtividadePratica extends ItemAcademico {
     return true;
   }
 
+  public override comoAtividade(): AtividadePratica {
+    return this;
+  }
+
   public obterExibicaoFormatada(): string {
     // TODO (Colaborador): Aprimorar formatação amigável com prazo e status
     const status = this.concluida ? "Concluída" : "Pendente";

@@ -1,3 +1,5 @@
+import type { AtividadePratica } from "./AtividadePratica";
+
 /**
  * 3.2.1 Classe Base Abstrata: ItemAcademico
  * Representa qualquer registro armazenado dentro de um Workspace de disciplina.
@@ -60,6 +62,15 @@ export abstract class ItemAcademico {
 
   public obterResumoBasico(): string {
     return `[${this.obterCategoria()}] ${this.titulo}`;
+  }
+
+  /**
+   * Devolve este item como AtividadePratica, ou undefined quando ele não é uma atividade.
+   * O padrão é undefined (ex.: Lembrete); AtividadePratica sobrescreve e devolve a si mesma.
+   * Assim, quem percorre a coleção obtém atividades tipadas sem usar instanceof.
+   */
+  public comoAtividade(): AtividadePratica | undefined {
+    return undefined;
   }
 
   /**
