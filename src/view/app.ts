@@ -63,7 +63,7 @@ function instanciarItemDoJson(raw: ItemSerializado): ItemAcademico {
     raw.etiqueta ?? "Geral",
     raw.fixado ?? false,
     raw.dataAviso ? new Date(raw.dataAviso) : undefined,
-    false,
+    raw.arquivado ?? false,
     dataCriacao
   );
 }
@@ -116,7 +116,7 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   itensContainerEl.innerHTML = `<h3>${workspace.getCodigo()} — ${workspace.getNome()}</h3>`;
 
   // Polimorfismo em ação: cada subclasse responde a obterExibicaoFormatada() sem if/instanceof
-  for (const item of workspace.listarItens()) {
+  for (const item of workspace.listarItensAtivos()) {
     const div = document.createElement("div");
     div.className = "item-card";
     div.textContent = item.obterExibicaoFormatada();

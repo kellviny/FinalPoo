@@ -65,6 +65,18 @@ export class Lembrete extends ItemAcademico {
     this.arquivado = true;
   }
 
+  public desarquivar(): void {
+    this.arquivado = false;
+  }
+
+  public alternarArquivamento(): void {
+    this.arquivado = !this.arquivado;
+  }
+
+  public override estaArquivado(): boolean {
+    return this.arquivado;
+  }
+
   public isFixado(): boolean {
     return this.fixado;
   }

@@ -90,6 +90,14 @@ export abstract class ItemAcademico {
   public abstract contaComoAtividade(): boolean;
 
   /**
+   * Não é abstrato porque só o Lembrete é arquivável. O gancho existe aqui
+   * para que os filtros perguntem ao próprio item, em vez de usar instanceof.
+   */
+  public estaArquivado(): boolean {
+    return false;
+  }
+
+  /**
    * Retorna um texto resumido e amigável formatado para apresentação.
    */
   public abstract obterExibicaoFormatada(): string;
