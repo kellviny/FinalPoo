@@ -33,8 +33,8 @@ export class PainelEstudante {
 
     return this.workspaces
       .flatMap((ws) => ws.listarItens())
-      // instanceof pega AtividadePratica e também TrabalhoEmGrupo, que herda dela
-      .filter((item): item is AtividadePratica => item instanceof AtividadePratica)
+      .map((item) => item.comoAtividade())
+      .filter((atividade): atividade is AtividadePratica => atividade !== undefined)
       .filter(
         (atividade) =>
           atividade.estaPendente() &&
