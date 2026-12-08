@@ -87,6 +87,7 @@ abstract class ItemAcademico <<classe base>> #FFF3CD {
   + {abstract} contaComoAtividade(): boolean
   + {abstract} obterExibicaoFormatada(): string
   .. Concretos ..
+  + estaArquivado(): boolean
   + obterResumoBasico(): string
   + getId(): string
   + getTitulo(): string
@@ -161,7 +162,10 @@ class Lembrete #E3F2FD {
   .. Comportamento ..
   + alternarFixacao(): void
   + arquivar(): void
+  + desarquivar(): void
+  + alternarArquivamento(): void
   .. Getters ..
+  + estaArquivado(): boolean
   + isFixado(): boolean
   + getEtiqueta(): string
   + getDataAviso(): Date | undefined
@@ -183,6 +187,8 @@ class Workspace #E8F5E9 {
   + buscarItemPorId(id: string): ItemAcademico | undefined
   + removerItem(id: string): boolean
   + listarItens(): ReadonlyArray<ItemAcademico>
+  + listarItensAtivos(): ItemAcademico[]
+  + listarItensArquivados(): ItemAcademico[]
   .. Consultas ..
   + listarItensPendentes(): ItemAcademico[]
   + listarItensConcluidos(): ItemAcademico[]
