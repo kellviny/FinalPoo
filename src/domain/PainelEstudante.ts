@@ -33,8 +33,8 @@ export class PainelEstudante {
 
     return this.workspaces
       .flatMap((ws) => ws.listarItens())
-      // instanceof pega AtividadePratica e também TrabalhoEmGrupo, que herda dela
-      .filter((item): item is AtividadePratica => item instanceof AtividadePratica)
+      .map((item) => item.comoAtividade())
+      .filter((atividade): atividade is AtividadePratica => atividade !== undefined)
       .filter(
         (atividade) =>
           atividade.estaPendente() &&
@@ -56,5 +56,27 @@ export class PainelEstudante {
 
   public buscarGlobalPorTexto(termo: string): ItemAcademico[] {
     return this.workspaces.flatMap((ws) => ws.buscarPorTexto(termo));
+  }
+
+  /**
+   * Os contadores usam contaComoAtividade() em vez de contar itens: lembretes
+   * não entram nas métricas de entrega, embora vivam no mesmo workspace.
+   */
+  public contarAtividadesPendentes(): number {
+    return this.listarAtividades().filter((atividade) => atividade.estaPendente()).length;
+  }
+
+  public contarAtividadesConcluidas(): number {
+    return this.listarAtividades().filter((atividade) => !atividade.estaPendente()).length;
+  }
+
+  public contarAtividadesEmAtraso(): number {
+    return this.obterAtividadesEmAtraso().length;
+  }
+
+  private listarAtividades(): ItemAcademico[] {
+    return this.workspaces
+      .flatMap((ws) => ws.listarItens())
+      .filter((item) => item.contaComoAtividade());
   }
 }
