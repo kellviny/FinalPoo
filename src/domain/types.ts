@@ -49,6 +49,7 @@ export interface ItemSerializado {
   dataAviso?: string;
   fixado?: boolean;
   etiqueta?: string;
+  arquivado?: boolean;
 }
 
 export interface WorkspaceSerializado {
