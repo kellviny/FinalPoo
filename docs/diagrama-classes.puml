@@ -213,6 +213,11 @@ class PainelEstudante #E8F5E9 {
   + obterAtividadesEmAtraso(): AtividadePratica[]
   + obterMuralLembretesFixados(): Lembrete[]
   + buscarGlobalPorTexto(termo: string): ItemAcademico[]
+  .. Contadores ..
+  + contarAtividadesPendentes(): number
+  + contarAtividadesConcluidas(): number
+  + contarAtividadesEmAtraso(): number
+  - listarAtividades(): ItemAcademico[]
 }
 
 }
