@@ -82,6 +82,18 @@ export class Workspace {
     return [...this.itens];
   }
 
+  /**
+   * Listagem padrão das telas; listarItens() continua expondo a coleção
+   * completa, arquivados inclusive.
+   */
+  public listarItensAtivos(): ItemAcademico[] {
+    return this.itens.filter((item) => !item.estaArquivado());
+  }
+
+  public listarItensArquivados(): ItemAcademico[] {
+    return this.itens.filter((item) => item.estaArquivado());
+  }
+
   public listarItensPendentes(): ItemAcademico[] {
     // Polimorfismo: chama estaPendente() sem checagem manual de tipo
     return this.itens.filter((item) => item.estaPendente());
