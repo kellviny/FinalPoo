@@ -168,7 +168,6 @@ function tratarEnvioFormulario(evento: Event): void {
     const id = `${ws.getCodigo().toLowerCase()}-${Date.now()}`;
     const titulo = valorDe("campo-titulo");
     const descricao = valorDe("campo-descricao");
-    // Data vazia vira Invalid Date; quem rejeita é o domínio (AtividadePratica)
     const dataLimite = new Date(`${dataTexto}T23:59:59`);
     const origem = valorDe("campo-origem") as OrigemAtividade;
     const ehGrupo = (document.getElementById("campo-grupo") as HTMLInputElement).checked;
