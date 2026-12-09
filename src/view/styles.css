@@ -104,3 +104,58 @@ body {
   border-radius: 0.5rem;
   background: #fcfdff;
 }
+
+/* Formulário de cadastro de atividade */
+.form-atividade {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.form-atividade label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.form-atividade label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.form-atividade input[type="text"],
+.form-atividade input[type="date"],
+.form-atividade select,
+.form-atividade textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+}
+.form-atividade button {
+  justify-self: start;
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.form-atividade [hidden] {
+  display: none;
+}
+.erro {
+  min-height: 1.2em;
+  margin: 0;
+  color: #b00020;
+  font-size: 0.9rem;
+}
+.vazio {
+  color: var(--text-muted);
+  font-style: italic;
+}

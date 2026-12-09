@@ -29,6 +29,37 @@
         <div id="painel-resumo" class="card">
           <h2>Painel Geral do Estudante</h2>
           <p>Ambiente inicial configurado. Os colaboradores já podem evoluir os métodos do Domínio e a interface da Visão.</p>
+          <form id="form-atividade" class="form-atividade">
+            <h3>Nova atividade</h3>
+            <label>Título
+              <input type="text" id="campo-titulo" required />
+            </label>
+            <label>Descrição
+              <textarea id="campo-descricao" rows="2"></textarea>
+            </label>
+            <label>Data limite
+              <input type="date" id="campo-data-limite" required />
+            </label>
+            <label>Origem
+              <select id="campo-origem">
+                <option value="PROFESSOR">Professor</option>
+                <option value="AUTOESTUDO">Autoestudo</option>
+              </select>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="campo-grupo" /> Trabalho em grupo
+            </label>
+            <div id="campos-grupo" hidden>
+              <label>Colegas de equipe (separados por vírgula)
+                <input type="text" id="campo-colegas" />
+              </label>
+              <label>Seu papel no grupo
+                <input type="text" id="campo-papel" />
+              </label>
+            </div>
+            <p id="form-erro" class="erro" role="alert"></p>
+            <button type="submit">Cadastrar</button>
+          </form>
           <div id="itens-container" class="items-list"></div>
         </div>
       </section>
