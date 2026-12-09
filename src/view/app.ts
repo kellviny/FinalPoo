@@ -5,6 +5,7 @@ import {
   ItemAcademico,
   ItemSerializado,
   Lembrete,
+  OrigemAtividade,
   PainelEstudante,
   TrabalhoEmGrupo,
   Workspace,
@@ -16,6 +17,7 @@ import {
  * objetos puros da Camada de Domínio e atualizar o DOM.
  */
 const painel = new PainelEstudante();
+let workspaceSelecionado: Workspace | undefined;
 
 function instanciarItemDoJson(raw: ItemSerializado): ItemAcademico {
   const dataCriacao = new Date(raw.dataCriacao);
@@ -110,13 +112,27 @@ function renderizarWorkspaces(): void {
 }
 
 function renderizarItensDoWorkspace(workspace: Workspace): void {
+  workspaceSelecionado = workspace;
   const itensContainerEl = document.getElementById("itens-container");
   if (!itensContainerEl) return;
 
-  itensContainerEl.innerHTML = `<h3>${workspace.getCodigo()} — ${workspace.getNome()}</h3>`;
+  itensContainerEl.innerHTML = "";
+  const titulo = document.createElement("h3");
+  titulo.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
+  itensContainerEl.appendChild(titulo);
+
+  const itens = workspace.listarItensAtivos();
+
+  if (itens.length === 0) {
+    const vazio = document.createElement("p");
+    vazio.className = "vazio";
+    vazio.textContent = "Nenhum item cadastrado.";
+    itensContainerEl.appendChild(vazio);
+    return;
+  }
 
   // Polimorfismo em ação: cada subclasse responde a obterExibicaoFormatada() sem if/instanceof
-  for (const item of workspace.listarItensAtivos()) {
+  for (const item of itens) {
     const div = document.createElement("div");
     div.className = "item-card";
     div.textContent = item.obterExibicaoFormatada();
@@ -124,6 +140,81 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   }
 }
 
+function valorDe(id: string): string {
+  const el = document.getElementById(id) as
+    | HTMLInputElement
+    | HTMLTextAreaElement
+    | HTMLSelectElement
+    | null;
+  return el ? el.value.trim() : "";
+}
+
+function mostrarErro(mensagem: string): void {
+  const erroEl = document.getElementById("form-erro");
+  if (erroEl) erroEl.textContent = mensagem;
+}
+
+function tratarEnvioFormulario(evento: Event): void {
+  evento.preventDefault();
+  const form = evento.target as HTMLFormElement;
+  const ws = workspaceSelecionado;
+  if (!ws) {
+    mostrarErro("Selecione um workspace antes de cadastrar.");
+    return;
+  }
+
+  try {
+    const dataTexto = valorDe("campo-data-limite");
+    const id = `${ws.getCodigo().toLowerCase()}-${Date.now()}`;
+    const titulo = valorDe("campo-titulo");
+    const descricao = valorDe("campo-descricao");
+    // Data vazia vira Invalid Date; quem rejeita é o domínio (AtividadePratica)
+    const dataLimite = new Date(`${dataTexto}T23:59:59`);
+    const origem = valorDe("campo-origem") as OrigemAtividade;
+    const ehGrupo = (document.getElementById("campo-grupo") as HTMLInputElement).checked;
+
+    const atividade = ehGrupo
+      ? new TrabalhoEmGrupo(
+          id,
+          titulo,
+          descricao,
+          ws.getCodigo(),
+          dataLimite,
+          valorDe("campo-colegas")
+            .split(",")
+            .map((nome) => nome.trim())
+            .filter((nome) => nome.length > 0),
+          valorDe("campo-papel"),
+          [],
+          origem
+        )
+      : new AtividadePratica(id, titulo, descricao, ws.getCodigo(), dataLimite, origem);
+
+    ws.adicionarItem(atividade);
+  } catch (erro) {
+    const { message } = erro as { message?: string };
+    mostrarErro(message ?? "Não foi possível cadastrar a atividade.");
+    return;
+  }
+
+  form.reset();
+  alternarCamposGrupo();
+  mostrarErro("");
+  renderizarItensDoWorkspace(ws);
+}
+
+function alternarCamposGrupo(): void {
+  const grupoEl = document.getElementById("campo-grupo") as HTMLInputElement | null;
+  const camposEl = document.getElementById("campos-grupo");
+  if (grupoEl && camposEl) camposEl.hidden = !grupoEl.checked;
+}
+
+function configurarFormulario(): void {
+  document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
+  document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
+}
+
 // Inicialização da aplicação
 carregarDadosIniciais();
 renderizarWorkspaces();
+configurarFormulario();
