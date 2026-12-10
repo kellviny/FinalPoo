@@ -99,6 +99,8 @@ function mostrarTela(tela: Tela): void {
     if (secaoEl) secaoEl.hidden = nome !== tela;
     if (navEl) navEl.classList.toggle("ativo", nome === tela);
   }
+
+  window.scrollTo({ top: 0 });
 }
 
 function criarContador(rotulo: string, valor: number, modificador: string): HTMLElement {
