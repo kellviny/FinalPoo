@@ -133,11 +133,28 @@ function formatarData(data: Date): string {
   return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 }
 
+/**
+ * Diferença em dias de calendário, não em horas: calcularDiasRestantes() usa
+ * Math.ceil sobre a diferença crua, então um prazo que vence hoje às 23:59
+ * vira "1" e um que venceu hoje de manhã vira "-0".
+ */
+function diasAteOPrazo(dataLimite: Date): number {
+  const inicioDoDia = (data: Date): number =>
+    new Date(data.getFullYear(), data.getMonth(), data.getDate()).getTime();
+  const MS_DIA = 24 * 60 * 60 * 1000;
+  return Math.round((inicioDoDia(dataLimite) - inicioDoDia(new Date())) / MS_DIA);
+}
+
 function descreverPrazo(atividade: AtividadePratica): string {
-  const dias = atividade.calcularDiasRestantes();
-  if (dias < 0) return `${Math.abs(dias)} dia(s) de atraso`;
+  const dias = diasAteOPrazo(atividade.getDataLimite());
+
+  if (atividade.verificarSeAtrasada()) {
+    return dias === 0 ? "venceu hoje" : `${Math.abs(dias)} dia(s) de atraso`;
+  }
+
   if (dias === 0) return "vence hoje";
-  return `faltam ${dias} dia(s)`;
+  if (dias === 1) return "vence amanhã";
+  return `faltam ${dias} dias`;
 }
 
 /**
