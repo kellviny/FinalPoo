@@ -20,15 +20,17 @@ export abstract class ItemAcademico {
     workspaceId: string,
     dataCriacao: Date = new Date()
   ) {
+    // Validar textos obrigatórios e garantir que a data de criação seja válida
     this.validarTextoObrigatorio(id, "ID do item");
     this.validarTextoObrigatorio(titulo, "Título");
     this.validarTextoObrigatorio(workspaceId, "ID do Workspace");
+    this.validarDataValida(dataCriacao, "Data de Criação");
 
     this.id = id.trim();
     this.titulo = titulo.trim();
     this.descricao = descricao.trim();
     this.workspaceId = workspaceId.trim();
-    this.dataCriacao = dataCriacao;
+    this.dataCriacao = new Date(dataCriacao.getTime());
   }
 
   /**
@@ -37,6 +39,15 @@ export abstract class ItemAcademico {
   protected validarTextoObrigatorio(valor: string, nomeCampo: string): void {
     if (!valor || valor.trim().length === 0) {
       throw new Error(`O campo '${nomeCampo}' é obrigatório e não pode ser vazio.`);
+    }
+  }
+
+  /**
+   * Valida se uma data é uma instância real de Date e não representa Invalid Date.
+   */
+  protected validarDataValida(data: Date, nomeCampo: string): void {
+    if (!(data instanceof Date) || Number.isNaN(data.getTime())) {
+      throw new Error(`A data '${nomeCampo}' é inválida.`);
     }
   }
 
