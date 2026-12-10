@@ -12,5 +12,6 @@ npm-debug.log*
 # Diretórios de editores e SO
 .vscode/
 .idea/
+.claude/
 .DS_Store
 Thumbs.db
