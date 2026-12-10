@@ -134,8 +134,8 @@ class TrabalhoEmGrupo #E3F2FD {
   + TrabalhoEmGrupo(id: string, titulo: string, descricao: string,\n    workspaceId: string, dataLimite: Date, colegasDeEquipe: string[],\n    papelDoAluno: string, etapas?: EtapaTrabalho[], origem?: OrigemAtividade,\n    checklist?: ItemChecklist[], linkEntrega?: string, concluida?: boolean,\n    dataConclusao?: Date, dataCriacao?: Date)
   .. Sobrescreve ..
   + obterCategoria(): string
-  + estaPendente(): boolean
   + obterExibicaoFormatada(): string
+  + marcarComoConcluida(): void
   .. Comportamento ..
   ' PENDENTE no codigo
   + adicionarEtapa(titulo: string, responsavel: string): void
@@ -145,6 +145,9 @@ class TrabalhoEmGrupo #E3F2FD {
   + getColegasDeEquipe(): ReadonlyArray<string>
   + getPapelDoAluno(): string
   + getEtapas(): ReadonlyArray<EtapaTrabalho>
+  .. Privados ..
+  - todasEtapasEntregues(): boolean
+  - garantirTodasEtapasEntregues(): void
 }
 
 class Lembrete #E3F2FD {

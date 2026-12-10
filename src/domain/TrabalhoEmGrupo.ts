@@ -59,11 +59,6 @@ export class TrabalhoEmGrupo extends AtividadePratica {
     return "Trabalho em Grupo";
   }
 
-  public override estaPendente(): boolean {
-    // Retornar true enquanto o trabalho não estiver 100% finalizado
-    return !this.concluida && this.calcularProgressoPercentual() < 100;
-  }
-
   public override obterExibicaoFormatada(): string {
     // Incluir progresso percentual da equipe e papel do aluno
     return `[${this.obterCategoria()}] ${this.titulo} — Papel: ${this.papelDoAluno} (${this.calcularProgressoPercentual()}%)`;
