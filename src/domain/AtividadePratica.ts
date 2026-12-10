@@ -27,13 +27,34 @@ export class AtividadePratica extends ItemAcademico {
     dataConclusao?: Date,
     dataCriacao: Date = new Date()
   ) {
+    // Repassar campos base e validar dataLimite e dataConclusao
     super(id, titulo, descricao, workspaceId, dataCriacao);
-    this.dataLimite = dataLimite;
+    this.validarDataLimite(dataLimite);
+    if (dataConclusao !== undefined) {
+      this.validarDataValida(dataConclusao, "Data de Conclusão");
+    }
+
+    // Armazenar cópias defensivas das datas e do checklist
+    this.dataLimite = new Date(dataLimite.getTime());
     this.origem = origem;
     this.checklist = checklist.map((item) => ({ ...item }));
     this.linkEntrega = linkEntrega;
     this.concluida = concluida;
-    this.dataConclusao = dataConclusao;
+    this.dataConclusao = dataConclusao ? new Date(dataConclusao.getTime()) : undefined;
+  }
+
+  private validarDataLimite(dataLimite: Date): void {
+    // Rejeitar data inexistente/inválida ou anterior à data de criação
+    this.validarDataValida(dataLimite, "Data Limite");
+    if (dataLimite.getTime() < this.dataCriacao.getTime()) {
+      throw new Error("A data limite não pode ser anterior à data de criação.");
+    }
+  }
+
+  public setDataLimite(novaDataLimite: Date): void {
+    // Validar antes de atualizar o prazo da atividade
+    this.validarDataLimite(novaDataLimite);
+    this.dataLimite = new Date(novaDataLimite.getTime());
   }
 
   public obterCategoria(): string {
@@ -53,19 +74,16 @@ export class AtividadePratica extends ItemAcademico {
   }
 
   public obterExibicaoFormatada(): string {
-    // TODO (Colaborador): Aprimorar formatação amigável com prazo e status
     const status = this.concluida ? "Concluída" : "Pendente";
     return `[${this.obterCategoria()} - ${this.origem}] ${this.titulo} (${status})`;
   }
 
   public marcarComoConcluida(): void {
-    // TODO (Colaborador): Validar regras adicionais de conclusão se necessário
     this.concluida = true;
     this.dataConclusao = new Date();
   }
 
   public verificarSeAtrasada(): boolean {
-    // TODO (Colaborador): Comparar data atual com dataLimite quando estaPendente() === true
     if (!this.estaPendente()) {
       return false;
     }
@@ -73,7 +91,6 @@ export class AtividadePratica extends ItemAcademico {
   }
 
   public calcularDiasRestantes(): number {
-    // TODO (Colaborador): Refinar cálculo de dias até dataLimite
     const diffMs = this.dataLimite.getTime() - new Date().getTime();
     return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
   }
