@@ -101,6 +101,38 @@ function mostrarTela(tela: Tela): void {
   }
 }
 
+function criarContador(rotulo: string, valor: number, modificador: string): HTMLElement {
+  const card = document.createElement("div");
+  card.className = `contador contador-${modificador}`;
+
+  const numero = document.createElement("strong");
+  numero.className = "contador-valor";
+  numero.textContent = String(valor);
+
+  const texto = document.createElement("span");
+  texto.className = "contador-rotulo";
+  texto.textContent = rotulo;
+
+  card.append(numero, texto);
+  return card;
+}
+
+function renderizarContadores(): void {
+  const contadoresEl = document.getElementById("painel-contadores");
+  if (!contadoresEl) return;
+
+  contadoresEl.innerHTML = "";
+  contadoresEl.append(
+    criarContador("Pendentes", painel.contarAtividadesPendentes(), "pendente"),
+    criarContador("Concluídas", painel.contarAtividadesConcluidas(), "concluida"),
+    criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso")
+  );
+}
+
+function renderizarPainelGeral(): void {
+  renderizarContadores();
+}
+
 function abrirWorkspace(workspace: Workspace): void {
   renderizarItensDoWorkspace(workspace);
   mostrarTela("workspace");
@@ -215,6 +247,7 @@ function tratarEnvioFormulario(evento: Event): void {
   alternarCamposGrupo();
   mostrarErro("");
   renderizarItensDoWorkspace(ws);
+  renderizarPainelGeral();
 }
 
 function alternarCamposGrupo(): void {
@@ -237,6 +270,7 @@ function configurarNavegacao(): void {
 // Inicialização da aplicação
 carregarDadosIniciais();
 renderizarWorkspaces();
+renderizarPainelGeral();
 configurarFormulario();
 configurarNavegacao();
 mostrarTela("painel");
