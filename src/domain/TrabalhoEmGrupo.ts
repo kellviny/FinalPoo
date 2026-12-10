@@ -27,6 +27,7 @@ export class TrabalhoEmGrupo extends AtividadePratica {
     dataConclusao?: Date,
     dataCriacao: Date = new Date()
   ) {
+    // Repassar atributos herdados para a classe pai AtividadePratica
     super(
       id,
       titulo,
@@ -40,40 +41,54 @@ export class TrabalhoEmGrupo extends AtividadePratica {
       dataConclusao,
       dataCriacao
     );
+
+    // Validar texto obrigatório e realizar cópia defensiva das coleções
     this.validarTextoObrigatorio(papelDoAluno, "Papel do Aluno");
     this.colegasDeEquipe = [...colegasDeEquipe];
     this.papelDoAluno = papelDoAluno.trim();
     this.etapas = etapas.map((etapa) => ({ ...etapa }));
+
+    // Impedir que o trabalho seja instanciado já concluído se houver etapas pendentes
+    if (concluida) {
+      this.garantirTodasEtapasEntregues();
+    }
   }
 
   public override obterCategoria(): string {
+    // Retornar categoria textual específica da subclasse
     return "Trabalho em Grupo";
   }
 
   public override estaPendente(): boolean {
-    //Retornar true enquanto o trabalho não estiver 100% finalizado
+    // Retornar true enquanto o trabalho não estiver 100% finalizado
     return !this.concluida && this.calcularProgressoPercentual() < 100;
   }
 
   public override obterExibicaoFormatada(): string {
-    //Incluir progresso percentual da equipe e papel do aluno
+    // Incluir progresso percentual da equipe e papel do aluno
     return `[${this.obterCategoria()}] ${this.titulo} — Papel: ${this.papelDoAluno} (${this.calcularProgressoPercentual()}%)`;
   }
 
+  public override marcarComoConcluida(): void {
+    // Garantir que todas as etapas estejam entregues antes de marcar como concluído
+    this.garantirTodasEtapasEntregues();
+    super.marcarComoConcluida();
+  }
+
   public marcarEtapaComoEntregue(indice: number): void {
-    //Validar índice, marcar etapa e verificar conclusão automática de 100%
+    // Validar índice, marcar etapa e verificar conclusão automática de 100%
     if (indice < 0 || indice >= this.etapas.length) {
       throw new Error("Índice de etapa inválido.");
     }
     this.etapas[indice].entregue = true;
 
-    if (this.calcularProgressoPercentual() === 100 && !this.concluida) {
+    if (this.etapas.length > 0 && this.todasEtapasEntregues() && !this.concluida) {
       this.marcarComoConcluida();
     }
   }
 
   public calcularProgressoPercentual(): number {
-    //Calcular percentual de etapas entregues (ou 100% se concluida)
+    // Calcular percentual de etapas entregues (ou 100% se concluida)
     if (this.concluida) {
       return 100;
     }
@@ -93,6 +108,7 @@ export class TrabalhoEmGrupo extends AtividadePratica {
   }
 
   public getColegasDeEquipe(): ReadonlyArray<string> {
+    // Retornar cópia defensiva para proteger o encapsulamento
     return [...this.colegasDeEquipe];
   }
 
@@ -101,6 +117,23 @@ export class TrabalhoEmGrupo extends AtividadePratica {
   }
 
   public getEtapas(): ReadonlyArray<EtapaTrabalho> {
+    // Retornar cópia defensiva dos objetos de etapa
     return this.etapas.map((etapa) => ({ ...etapa }));
+  }
+
+  private todasEtapasEntregues(): boolean {
+    // Verificar se todas as etapas possuem entregue === true
+    return this.etapas.every((etapa) => etapa.entregue);
+  }
+
+  private garantirTodasEtapasEntregues(): void {
+    // Filtrar etapas pendentes e lançar erro listando os títulos faltantes
+    const pendentes = this.etapas.filter((etapa) => !etapa.entregue);
+    if (pendentes.length > 0) {
+      const titulos = pendentes.map((etapa) => `"${etapa.titulo}"`).join(", ");
+      throw new Error(
+        `Não é possível concluir o trabalho em grupo: ${pendentes.length} etapa(s) pendente(s): ${titulos}.`
+      );
+    }
   }
 }
