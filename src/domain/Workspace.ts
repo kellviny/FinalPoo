@@ -58,7 +58,18 @@ export class Workspace {
   }
 
   public adicionarItem(item: ItemAcademico): void {
-    // TODO (Colaborador): Validar duplicidade de ID e vínculo com workspaceId
+    // Impedir inclusão de item com ID duplicado neste workspace
+    if (this.buscarItemPorId(item.getId())) {
+      throw new Error(`Já existe um item com o ID '${item.getId()}' neste workspace.`);
+    }
+
+    // Garantir que o item pertença a este workspace (normalizando o código)
+    if (item.getWorkspaceId().trim().toUpperCase() !== this.codigo) {
+      throw new Error(
+        `O item '${item.getId()}' pertence ao workspace '${item.getWorkspaceId()}', e não a '${this.codigo}'.`
+      );
+    }
+
     this.itens.push(item);
   }
 
@@ -100,13 +111,18 @@ export class Workspace {
   }
 
   public listarItensConcluidos(): ItemAcademico[] {
-    // TODO (Colaborador): Filtrar atividades concluídas da disciplina
-    return this.itens.filter((item) => !item.estaPendente());
+    // Filtrar somente atividades entregáveis já concluídas (exclui Lembrete)
+    return this.itens.filter(
+      (item) => item.contaComoAtividade() && !item.estaPendente()
+    );
   }
 
   public listarItensEmAtraso(): AtividadePratica[] {
-    // TODO (Colaborador): Retornar atividades cujo prazo expirou e continuam pendentes
-    return [];
+    // Converter via comoAtividade() para manter tipagem sem instanceof e filtrar atrasadas
+    return this.itens
+      .map((item) => item.comoAtividade())
+      .filter((atividade): atividade is AtividadePratica => atividade !== undefined)
+      .filter((atividade) => atividade.verificarSeAtrasada());
   }
 
   public listarLembretesFixados(): Lembrete[] {
