@@ -16,6 +16,8 @@ import {
  * Responsável por carregar os dados iniciais (ou LocalStorage), instanciar os
  * objetos puros da Camada de Domínio e atualizar o DOM.
  */
+type Tela = "painel" | "workspace";
+
 const painel = new PainelEstudante();
 let workspaceSelecionado: Workspace | undefined;
 
@@ -90,6 +92,143 @@ function carregarDadosIniciais(): void {
   }
 }
 
+function mostrarTela(tela: Tela): void {
+  for (const nome of ["painel", "workspace"] as Tela[]) {
+    const secaoEl = document.getElementById(`tela-${nome}`);
+    const navEl = document.getElementById(`nav-${nome}`);
+    if (secaoEl) secaoEl.hidden = nome !== tela;
+    if (navEl) navEl.classList.toggle("ativo", nome === tela);
+  }
+
+  window.scrollTo({ top: 0 });
+}
+
+function criarContador(rotulo: string, valor: number, modificador: string): HTMLElement {
+  const card = document.createElement("div");
+  card.className = `contador contador-${modificador}`;
+
+  const numero = document.createElement("strong");
+  numero.className = "contador-valor";
+  numero.textContent = String(valor);
+
+  const texto = document.createElement("span");
+  texto.className = "contador-rotulo";
+  texto.textContent = rotulo;
+
+  card.append(numero, texto);
+  return card;
+}
+
+function renderizarContadores(): void {
+  const contadoresEl = document.getElementById("painel-contadores");
+  if (!contadoresEl) return;
+
+  contadoresEl.innerHTML = "";
+  contadoresEl.append(
+    criarContador("Pendentes", painel.contarAtividadesPendentes(), "pendente"),
+    criarContador("Concluídas", painel.contarAtividadesConcluidas(), "concluida"),
+    criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso")
+  );
+}
+
+function formatarData(data: Date): string {
+  return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+}
+
+/**
+ * Diferença em dias de calendário, não em horas: calcularDiasRestantes() usa
+ * Math.ceil sobre a diferença crua, então um prazo que vence hoje às 23:59
+ * vira "1" e um que venceu hoje de manhã vira "-0".
+ */
+function diasAteOPrazo(dataLimite: Date): number {
+  const inicioDoDia = (data: Date): number =>
+    new Date(data.getFullYear(), data.getMonth(), data.getDate()).getTime();
+  const MS_DIA = 24 * 60 * 60 * 1000;
+  return Math.round((inicioDoDia(dataLimite) - inicioDoDia(new Date())) / MS_DIA);
+}
+
+function descreverPrazo(atividade: AtividadePratica): string {
+  const dias = diasAteOPrazo(atividade.getDataLimite());
+
+  if (atividade.verificarSeAtrasada()) {
+    return dias === 0 ? "venceu hoje" : `${Math.abs(dias)} dia(s) de atraso`;
+  }
+
+  if (dias === 0) return "vence hoje";
+  if (dias === 1) return "vence amanhã";
+  return `faltam ${dias} dias`;
+}
+
+/**
+ * Cada destaque é um botão: clicar leva para a disciplina do item, que é o
+ * que liga o Painel Geral às outras telas.
+ */
+function criarDestaque(atividade: AtividadePratica): HTMLElement {
+  const workspace = painel.buscarWorkspacePorCodigo(atividade.getWorkspaceId());
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "item-card destaque-item";
+
+  const titulo = document.createElement("strong");
+  titulo.textContent = atividade.getTitulo();
+
+  const meta = document.createElement("small");
+  meta.className = "destaque-meta";
+  meta.textContent = [
+    workspace ? `${workspace.getCodigo()} — ${workspace.getNome()}` : atividade.getWorkspaceId(),
+    formatarData(atividade.getDataLimite()),
+    descreverPrazo(atividade),
+  ].join(" • ");
+
+  botao.append(titulo, meta);
+  if (workspace) {
+    botao.addEventListener("click", () => abrirWorkspace(workspace));
+  } else {
+    botao.disabled = true;
+  }
+
+  return botao;
+}
+
+function renderizarListaDestaques(containerId: string, atividades: AtividadePratica[], vazio: string): void {
+  const containerEl = document.getElementById(containerId);
+  if (!containerEl) return;
+
+  containerEl.innerHTML = "";
+
+  if (atividades.length === 0) {
+    const aviso = document.createElement("p");
+    aviso.className = "vazio";
+    aviso.textContent = vazio;
+    containerEl.appendChild(aviso);
+    return;
+  }
+
+  for (const atividade of atividades) {
+    containerEl.appendChild(criarDestaque(atividade));
+  }
+}
+
+function renderizarPainelGeral(): void {
+  renderizarContadores();
+  renderizarListaDestaques(
+    "painel-atrasos",
+    painel.obterAtividadesEmAtraso(),
+    "Nenhuma atividade em atraso."
+  );
+  renderizarListaDestaques(
+    "painel-prazos",
+    painel.obterProximosPrazosDaSemana(),
+    "Nenhum prazo nos próximos 7 dias."
+  );
+}
+
+function abrirWorkspace(workspace: Workspace): void {
+  renderizarItensDoWorkspace(workspace);
+  mostrarTela("workspace");
+}
+
 function renderizarWorkspaces(): void {
   const listaEl = document.getElementById("lista-workspaces");
   const itensContainerEl = document.getElementById("itens-container");
@@ -102,7 +241,7 @@ function renderizarWorkspaces(): void {
     const li = document.createElement("li");
     li.className = "workspace-item";
     li.innerHTML = `<strong>${ws.getCodigo()}</strong> — ${ws.getNome()}<br/><small>${ws.getProfessor()}</small>`;
-    li.addEventListener("click", () => renderizarItensDoWorkspace(ws));
+    li.addEventListener("click", () => abrirWorkspace(ws));
     listaEl.appendChild(li);
   }
 
@@ -116,11 +255,10 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   const itensContainerEl = document.getElementById("itens-container");
   if (!itensContainerEl) return;
 
-  itensContainerEl.innerHTML = "";
-  const titulo = document.createElement("h3");
-  titulo.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
-  itensContainerEl.appendChild(titulo);
+  const tituloEl = document.getElementById("workspace-titulo");
+  if (tituloEl) tituloEl.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
 
+  itensContainerEl.innerHTML = "";
   const itens = workspace.listarItensAtivos();
 
   if (itens.length === 0) {
@@ -200,6 +338,7 @@ function tratarEnvioFormulario(evento: Event): void {
   alternarCamposGrupo();
   mostrarErro("");
   renderizarItensDoWorkspace(ws);
+  renderizarPainelGeral();
 }
 
 function alternarCamposGrupo(): void {
@@ -213,7 +352,16 @@ function configurarFormulario(): void {
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
 }
 
+function configurarNavegacao(): void {
+  for (const botao of document.querySelectorAll<HTMLButtonElement>(".nav-item")) {
+    botao.addEventListener("click", () => mostrarTela(botao.dataset.tela as Tela));
+  }
+}
+
 // Inicialização da aplicação
 carregarDadosIniciais();
 renderizarWorkspaces();
+renderizarPainelGeral();
 configurarFormulario();
+configurarNavegacao();
+mostrarTela("painel");

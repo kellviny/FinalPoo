@@ -17,6 +17,11 @@
       </div>
     </header>
 
+    <nav class="container navegacao" aria-label="Telas do sistema">
+      <button type="button" class="nav-item" id="nav-painel" data-tela="painel">Painel Geral</button>
+      <button type="button" class="nav-item" id="nav-workspace" data-tela="workspace">Disciplina</button>
+    </nav>
+
     <main class="container main-grid">
       <aside class="sidebar">
         <h2>Workspaces (Disciplinas)</h2>
@@ -26,9 +31,24 @@
       </aside>
 
       <section class="content-area">
-        <div id="painel-resumo" class="card">
+        <div id="tela-painel" class="card">
           <h2>Painel Geral do Estudante</h2>
-          <p>Ambiente inicial configurado. Os colaboradores já podem evoluir os métodos do Domínio e a interface da Visão.</p>
+          <p class="subtitle">Visão consolidada de todas as disciplinas.</p>
+          <div id="painel-contadores" class="contadores"></div>
+
+          <section class="destaque">
+            <h3>Em atraso</h3>
+            <div id="painel-atrasos" class="items-list"></div>
+          </section>
+
+          <section class="destaque">
+            <h3>Próximos prazos (7 dias)</h3>
+            <div id="painel-prazos" class="items-list"></div>
+          </section>
+        </div>
+
+        <div id="tela-workspace" class="card" hidden>
+          <h2 id="workspace-titulo">Disciplina</h2>
           <form id="form-atividade" class="form-atividade">
             <h3>Nova atividade</h3>
             <label>Título
