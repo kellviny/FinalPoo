@@ -16,6 +16,8 @@ import {
  * Responsável por carregar os dados iniciais (ou LocalStorage), instanciar os
  * objetos puros da Camada de Domínio e atualizar o DOM.
  */
+type Tela = "painel" | "workspace";
+
 const painel = new PainelEstudante();
 let workspaceSelecionado: Workspace | undefined;
 
@@ -90,6 +92,20 @@ function carregarDadosIniciais(): void {
   }
 }
 
+function mostrarTela(tela: Tela): void {
+  for (const nome of ["painel", "workspace"] as Tela[]) {
+    const secaoEl = document.getElementById(`tela-${nome}`);
+    const navEl = document.getElementById(`nav-${nome}`);
+    if (secaoEl) secaoEl.hidden = nome !== tela;
+    if (navEl) navEl.classList.toggle("ativo", nome === tela);
+  }
+}
+
+function abrirWorkspace(workspace: Workspace): void {
+  renderizarItensDoWorkspace(workspace);
+  mostrarTela("workspace");
+}
+
 function renderizarWorkspaces(): void {
   const listaEl = document.getElementById("lista-workspaces");
   const itensContainerEl = document.getElementById("itens-container");
@@ -102,7 +118,7 @@ function renderizarWorkspaces(): void {
     const li = document.createElement("li");
     li.className = "workspace-item";
     li.innerHTML = `<strong>${ws.getCodigo()}</strong> — ${ws.getNome()}<br/><small>${ws.getProfessor()}</small>`;
-    li.addEventListener("click", () => renderizarItensDoWorkspace(ws));
+    li.addEventListener("click", () => abrirWorkspace(ws));
     listaEl.appendChild(li);
   }
 
@@ -116,11 +132,10 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   const itensContainerEl = document.getElementById("itens-container");
   if (!itensContainerEl) return;
 
-  itensContainerEl.innerHTML = "";
-  const titulo = document.createElement("h3");
-  titulo.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
-  itensContainerEl.appendChild(titulo);
+  const tituloEl = document.getElementById("workspace-titulo");
+  if (tituloEl) tituloEl.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
 
+  itensContainerEl.innerHTML = "";
   const itens = workspace.listarItensAtivos();
 
   if (itens.length === 0) {
@@ -213,7 +228,15 @@ function configurarFormulario(): void {
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
 }
 
+function configurarNavegacao(): void {
+  for (const botao of document.querySelectorAll<HTMLButtonElement>(".nav-item")) {
+    botao.addEventListener("click", () => mostrarTela(botao.dataset.tela as Tela));
+  }
+}
+
 // Inicialização da aplicação
 carregarDadosIniciais();
 renderizarWorkspaces();
 configurarFormulario();
+configurarNavegacao();
+mostrarTela("painel");
