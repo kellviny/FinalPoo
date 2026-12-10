@@ -129,8 +129,80 @@ function renderizarContadores(): void {
   );
 }
 
+function formatarData(data: Date): string {
+  return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+}
+
+function descreverPrazo(atividade: AtividadePratica): string {
+  const dias = atividade.calcularDiasRestantes();
+  if (dias < 0) return `${Math.abs(dias)} dia(s) de atraso`;
+  if (dias === 0) return "vence hoje";
+  return `faltam ${dias} dia(s)`;
+}
+
+/**
+ * Cada destaque é um botão: clicar leva para a disciplina do item, que é o
+ * que liga o Painel Geral às outras telas.
+ */
+function criarDestaque(atividade: AtividadePratica): HTMLElement {
+  const workspace = painel.buscarWorkspacePorCodigo(atividade.getWorkspaceId());
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "item-card destaque-item";
+
+  const titulo = document.createElement("strong");
+  titulo.textContent = atividade.getTitulo();
+
+  const meta = document.createElement("small");
+  meta.className = "destaque-meta";
+  meta.textContent = [
+    workspace ? `${workspace.getCodigo()} — ${workspace.getNome()}` : atividade.getWorkspaceId(),
+    formatarData(atividade.getDataLimite()),
+    descreverPrazo(atividade),
+  ].join(" • ");
+
+  botao.append(titulo, meta);
+  if (workspace) {
+    botao.addEventListener("click", () => abrirWorkspace(workspace));
+  } else {
+    botao.disabled = true;
+  }
+
+  return botao;
+}
+
+function renderizarListaDestaques(containerId: string, atividades: AtividadePratica[], vazio: string): void {
+  const containerEl = document.getElementById(containerId);
+  if (!containerEl) return;
+
+  containerEl.innerHTML = "";
+
+  if (atividades.length === 0) {
+    const aviso = document.createElement("p");
+    aviso.className = "vazio";
+    aviso.textContent = vazio;
+    containerEl.appendChild(aviso);
+    return;
+  }
+
+  for (const atividade of atividades) {
+    containerEl.appendChild(criarDestaque(atividade));
+  }
+}
+
 function renderizarPainelGeral(): void {
   renderizarContadores();
+  renderizarListaDestaques(
+    "painel-atrasos",
+    painel.obterAtividadesEmAtraso(),
+    "Nenhuma atividade em atraso."
+  );
+  renderizarListaDestaques(
+    "painel-prazos",
+    painel.obterProximosPrazosDaSemana(),
+    "Nenhum prazo nos próximos 7 dias."
+  );
 }
 
 function abrirWorkspace(workspace: Workspace): void {
