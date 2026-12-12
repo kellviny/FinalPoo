@@ -245,7 +245,8 @@ describe("AtividadePratica - prazos, atraso e dias restantes", () => {
 
   it("calcula dias restantes corretamente para prazos futuros, no instante e vencidos", () => {
     expect(criarAtividade({ dataLimite: AGORA }).calcularDiasRestantes()).toBe(0);
-    expect(criarAtividade({ dataLimite: emMs(AGORA, 1) }).calcularDiasRestantes()).toBe(1);
+    // Mesmo dia de calendário vale 0, ainda que o prazo esteja à frente
+    expect(criarAtividade({ dataLimite: emMs(AGORA, 1) }).calcularDiasRestantes()).toBe(0);
     expect(criarAtividade({ dataLimite: emMs(AGORA, 2 * MS_DIA) }).calcularDiasRestantes()).toBe(2);
     expect(
       criarAtividade({ dataLimite: emMs(AGORA, 2 * MS_DIA + 12 * MS_HORA) }).calcularDiasRestantes()
