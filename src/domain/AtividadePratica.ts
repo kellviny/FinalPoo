@@ -90,9 +90,19 @@ export class AtividadePratica extends ItemAcademico {
     return new Date().getTime() > this.dataLimite.getTime();
   }
 
+  /**
+   * Conta por dia de calendário: vence hoje = 0, amanhã = 1, ontem = -1.
+   * Comparar o horário exato daria "1" para um prazo de hoje às 23:59.
+   */
   public calcularDiasRestantes(): number {
-    const diffMs = this.dataLimite.getTime() - new Date().getTime();
-    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    const MS_DIA = 24 * 60 * 60 * 1000;
+    const prazo = this.obterInicioDoDia(this.dataLimite);
+    const hoje = this.obterInicioDoDia(new Date());
+    return Math.round((prazo - hoje) / MS_DIA);
+  }
+
+  private obterInicioDoDia(data: Date): number {
+    return new Date(data.getFullYear(), data.getMonth(), data.getDate()).getTime();
   }
 
   public getDataLimite(): Date {

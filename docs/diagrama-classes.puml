@@ -114,6 +114,7 @@ class AtividadePratica #E3F2FD {
   + marcarComoConcluida(): void
   + verificarSeAtrasada(): boolean
   + calcularDiasRestantes(): number
+  - obterInicioDoDia(data: Date): number
   ' PENDENTE no codigo
   + adicionarItemChecklist(descricao: string): void
   + alternarItemChecklist(indice: number): void
