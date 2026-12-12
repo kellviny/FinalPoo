@@ -192,6 +192,7 @@ class Workspace #E8F5E9 {
   + listarItens(): ReadonlyArray<ItemAcademico>
   + listarItensAtivos(): ItemAcademico[]
   + listarItensArquivados(): ItemAcademico[]
+  + listarAtividades(): AtividadePratica[]
   .. Consultas ..
   + listarItensPendentes(): ItemAcademico[]
   + listarItensConcluidos(): ItemAcademico[]
@@ -226,7 +227,7 @@ class PainelEstudante #E8F5E9 {
   + contarAtividadesPendentes(): number
   + contarAtividadesConcluidas(): number
   + contarAtividadesEmAtraso(): number
-  - listarAtividades(): ItemAcademico[]
+  - listarAtividades(): AtividadePratica[]
 }
 
 }
