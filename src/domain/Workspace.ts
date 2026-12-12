@@ -117,12 +117,23 @@ export class Workspace {
     );
   }
 
+  /**
+   * Devolve só as atividades (AtividadePratica e TrabalhoEmGrupo), sem lembretes.
+   * A conversão usa comoAtividade() em vez de instanceof (livro, seção 8.14).
+   */
+  public listarAtividades(): AtividadePratica[] {
+    const atividades: AtividadePratica[] = [];
+    for (const item of this.itens) {
+      const atividade = item.comoAtividade();
+      if (atividade !== undefined) {
+        atividades.push(atividade);
+      }
+    }
+    return atividades;
+  }
+
   public listarItensEmAtraso(): AtividadePratica[] {
-    // Converter via comoAtividade() para manter tipagem sem instanceof e filtrar atrasadas
-    return this.itens
-      .map((item) => item.comoAtividade())
-      .filter((atividade): atividade is AtividadePratica => atividade !== undefined)
-      .filter((atividade) => atividade.verificarSeAtrasada());
+    return this.listarAtividades().filter((atividade) => atividade.verificarSeAtrasada());
   }
 
   public listarLembretesFixados(): Lembrete[] {

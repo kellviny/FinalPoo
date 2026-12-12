@@ -198,6 +198,48 @@ describe("Workspace - itens concluídos", () => {
   });
 });
 
+describe("Workspace - listarAtividades", () => {
+  it("retorna lista vazia quando não há itens", () => {
+    expect(workspace.listarAtividades()).toEqual([]);
+  });
+
+  it("devolve atividades e trabalhos em grupo, sem lembretes", () => {
+    workspace.adicionarItem(criarAtividade("a1", emMs(AGORA, MS_DIA)));
+    workspace.adicionarItem(criarTrabalho("t1", emMs(AGORA, MS_DIA), [etapa("E1", false)]));
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    const atividades = workspace.listarAtividades();
+
+    expect(ids(atividades)).toEqual(["a1", "t1"]);
+    atividades.forEach((atividade) => expect(atividade).toBeInstanceOf(AtividadePratica));
+  });
+
+  it("inclui atividades pendentes e concluídas", () => {
+    workspace.adicionarItem(criarAtividade("a-pendente", emMs(AGORA, MS_DIA)));
+    workspace.adicionarItem(criarAtividade("a-concluida", emMs(AGORA, MS_DIA), { concluida: true }));
+    workspace.adicionarItem(criarTrabalho("t-concluido", emMs(AGORA, MS_DIA), [], true));
+
+    expect(ids(workspace.listarAtividades())).toEqual(["a-concluida", "a-pendente", "t-concluido"]);
+  });
+
+  it("retorna vazio quando só há lembretes, inclusive arquivados", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+    workspace.adicionarItem(criarLembrete("l2", { arquivado: true }));
+
+    expect(workspace.listarAtividades()).toHaveLength(0);
+  });
+
+  it("não altera a coleção interna de itens", () => {
+    workspace.adicionarItem(criarAtividade("a1", emMs(AGORA, MS_DIA)));
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    workspace.listarAtividades().pop();
+
+    expect(ids(workspace.listarItens())).toEqual(["a1", "l1"]);
+    expect(ids(workspace.listarAtividades())).toEqual(["a1"]);
+  });
+});
+
 describe("Workspace - itens em atraso", () => {
   it("retorna lista vazia quando não há itens", () => {
     expect(workspace.listarItensEmAtraso()).toEqual([]);
