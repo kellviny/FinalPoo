@@ -1,5 +1,6 @@
 import type { AtividadePratica } from "./AtividadePratica";
 import type { Lembrete } from "./Lembrete";
+import type { TrabalhoEmGrupo } from "./TrabalhoEmGrupo";
 import type { ItemSerializado } from "./types";
 
 /**
@@ -91,6 +92,10 @@ export abstract class ItemAcademico {
    * Mesma ideia de comoAtividade(): Lembrete sobrescreve e devolve a si mesmo.
    */
   public comoLembrete(): Lembrete | undefined {
+    return undefined;
+  }
+
+  public comoTrabalhoEmGrupo(): TrabalhoEmGrupo | undefined {
     return undefined;
   }
 
