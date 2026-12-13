@@ -154,21 +154,27 @@ export class Workspace {
     );
   }
 
+  /**
+   * Atividades e trabalhos em grupo (pendentes e concluídos), do prazo mais
+   * próximo para o mais distante. Lembretes ficam de fora porque não têm prazo.
+   */
   public ordenarAtividadesPorPrazo(): AtividadePratica[] {
-    // TODO (Colaborador): Ordenar atividades pelo prazo mais próximo
-    return [];
+    return this.listarAtividades().sort(
+      (a, b) => a.getDataLimite().getTime() - b.getDataLimite().getTime()
+    );
   }
 
   public ordenarPorDataCadastro(): ItemAcademico[] {
-    // TODO (Colaborador): Ordenar itens por ordem cronológica de criação
     return [...this.itens].sort(
       (a, b) => a.getDataCriacao().getTime() - b.getDataCriacao().getTime()
     );
   }
 
-  public filtrarAtividadesPorOrigem(_origem: OrigemAtividade): AtividadePratica[] {
-    // TODO (Colaborador): Filtrar atividades por PROFESSOR ou AUTOESTUDO
-    return [];
+  /**
+   * Separa as demandas do professor das metas de autoestudo do aluno.
+   */
+  public filtrarAtividadesPorOrigem(origem: OrigemAtividade): AtividadePratica[] {
+    return this.listarAtividades().filter((atividade) => atividade.getOrigem() === origem);
   }
 
   public obterTotalAtividades(): number {

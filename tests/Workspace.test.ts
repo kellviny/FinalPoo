@@ -3,7 +3,7 @@ import { AtividadePratica } from "../src/domain/AtividadePratica";
 import type { ItemAcademico } from "../src/domain/ItemAcademico";
 import { Lembrete } from "../src/domain/Lembrete";
 import { TrabalhoEmGrupo } from "../src/domain/TrabalhoEmGrupo";
-import type { EtapaTrabalho } from "../src/domain/types";
+import type { EtapaTrabalho, OrigemAtividade } from "../src/domain/types";
 import { Workspace } from "../src/domain/Workspace";
 
 // Relógio fixo dos testes: 10/12/2026 às 12:00:00.000 (horário local)
@@ -24,13 +24,14 @@ interface OpcoesAtividade {
   concluida?: boolean;
   workspaceId?: string;
   dataCriacao?: Date;
+  origem?: OrigemAtividade;
 }
 
 function criarAtividade(id: string, dataLimite: Date, opcoes: OpcoesAtividade = {}): AtividadePratica {
   const concluida = opcoes.concluida ?? false;
   return new AtividadePratica(
     id, `Atividade ${id}`, "Descrição", opcoes.workspaceId ?? CODIGO, dataLimite,
-    "PROFESSOR", [], undefined, concluida, concluida ? AGORA : undefined,
+    opcoes.origem ?? "PROFESSOR", [], undefined, concluida, concluida ? AGORA : undefined,
     opcoes.dataCriacao ?? CRIACAO
   );
 }
@@ -357,5 +358,29 @@ describe("Workspace - bordas de data", () => {
 
     expect(workspace.listarItensEmAtraso()).toHaveLength(0);
     expect(ids(workspace.listarItensConcluidos())).toEqual(["a1"]);
+  });
+});
+
+describe("Workspace - ordenarAtividadesPorPrazo", () => {
+  it("ordena do prazo mais próximo para o mais distante, sem lembretes", () => {
+    workspace.adicionarItem(criarAtividade("a-longe", emMs(AGORA, 5 * MS_DIA)));
+    workspace.adicionarItem(criarLembrete("l1", { fixado: true }));
+    workspace.adicionarItem(criarTrabalho("t-meio", emMs(AGORA, 3 * MS_DIA)));
+    workspace.adicionarItem(criarAtividade("a-perto", emMs(AGORA, MS_DIA)));
+
+    const ordem = workspace.ordenarAtividadesPorPrazo().map((atividade) => atividade.getId());
+
+    expect(ordem).toEqual(["a-perto", "t-meio", "a-longe"]);
+  });
+});
+
+describe("Workspace - filtrarAtividadesPorOrigem", () => {
+  it("separa atividades do professor das de autoestudo, sem lembretes", () => {
+    workspace.adicionarItem(criarAtividade("prof", emMs(AGORA, MS_DIA)));
+    workspace.adicionarItem(criarAtividade("auto", emMs(AGORA, MS_DIA), { origem: "AUTOESTUDO" }));
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(ids(workspace.filtrarAtividadesPorOrigem("AUTOESTUDO"))).toEqual(["auto"]);
+    expect(ids(workspace.filtrarAtividadesPorOrigem("PROFESSOR"))).toEqual(["prof"]);
   });
 });
