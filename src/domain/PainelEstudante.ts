@@ -32,9 +32,7 @@ export class PainelEstudante {
     const limite = new Date().getTime() + 7 * 24 * 60 * 60 * 1000;
 
     return this.workspaces
-      .flatMap((ws) => ws.listarItens())
-      .map((item) => item.comoAtividade())
-      .filter((atividade): atividade is AtividadePratica => atividade !== undefined)
+      .flatMap((ws) => ws.listarAtividades())
       .filter(
         (atividade) =>
           atividade.estaPendente() &&
@@ -59,7 +57,7 @@ export class PainelEstudante {
   }
 
   /**
-   * Os contadores usam contaComoAtividade() em vez de contar itens: lembretes
+   * Os contadores usam listarAtividades() em vez de contar itens: lembretes
    * não entram nas métricas de entrega, embora vivam no mesmo workspace.
    */
   public contarAtividadesPendentes(): number {
@@ -74,9 +72,7 @@ export class PainelEstudante {
     return this.obterAtividadesEmAtraso().length;
   }
 
-  private listarAtividades(): ItemAcademico[] {
-    return this.workspaces
-      .flatMap((ws) => ws.listarItens())
-      .filter((item) => item.contaComoAtividade());
+  private listarAtividades(): AtividadePratica[] {
+    return this.workspaces.flatMap((ws) => ws.listarAtividades());
   }
 }
