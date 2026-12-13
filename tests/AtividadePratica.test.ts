@@ -307,3 +307,27 @@ describe("AtividadePratica - casos de erro", () => {
     expect(atividade.getDataLimite().getTime()).toBe(prazoInicial.getTime());
   });
 });
+
+describe("AtividadePratica - checklist", () => {
+  it("adiciona passo novo com feita = false", () => {
+    const atividade = criarAtividade();
+    atividade.adicionarItemChecklist("  Ler o capítulo 8  ");
+    expect(atividade.getChecklist()).toEqual([{ descricao: "Ler o capítulo 8", feita: false }]);
+  });
+
+  it("rejeita passo vazio ou só com espaços", () => {
+    const atividade = criarAtividade();
+    expect(() => atividade.adicionarItemChecklist("   ")).toThrow(Error);
+    expect(atividade.getChecklist()).toHaveLength(0);
+  });
+
+  it("alterna o passo e rejeita índice inválido", () => {
+    const atividade = criarAtividade({ checklist: [{ descricao: "Passo 1", feita: false }] });
+    atividade.alternarItemChecklist(0);
+    expect(atividade.getChecklist()[0].feita).toBe(true);
+    atividade.alternarItemChecklist(0);
+    expect(atividade.getChecklist()[0].feita).toBe(false);
+    expect(() => atividade.alternarItemChecklist(1)).toThrow(Error);
+    expect(() => atividade.alternarItemChecklist(-1)).toThrow(Error);
+  });
+});

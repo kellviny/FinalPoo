@@ -70,6 +70,18 @@ export class TrabalhoEmGrupo extends AtividadePratica {
     super.marcarComoConcluida();
   }
 
+  /**
+   * Divide mais uma parte do trabalho; toda etapa nasce não entregue.
+   */
+  public adicionarEtapa(titulo: string, responsavel: string): void {
+    if (this.concluida) {
+      throw new Error("Não é possível adicionar etapas a um trabalho já concluído.");
+    }
+    this.validarTextoObrigatorio(titulo, "Título da etapa");
+    this.validarTextoObrigatorio(responsavel, "Responsável pela etapa");
+    this.etapas.push({ titulo: titulo.trim(), responsavel: responsavel.trim(), entregue: false });
+  }
+
   public marcarEtapaComoEntregue(indice: number): void {
     // Validar índice, marcar etapa e verificar conclusão automática de 100%
     if (indice < 0 || indice >= this.etapas.length) {
