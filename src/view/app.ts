@@ -127,8 +127,24 @@ function renderizarContadores(): void {
   contadoresEl.append(
     criarContador("Pendentes", painel.contarAtividadesPendentes(), "pendente"),
     criarContador("Concluídas", painel.contarAtividadesConcluidas(), "concluida"),
-    criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso")
+    criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso"),
+    criarContador("Concluídas na semana", painel.contarConcluidasNosUltimosDias(7), "concluida"),
+    criarContador("Concluídas no mês", painel.contarConcluidasNosUltimosDias(30), "concluida")
   );
+}
+
+function renderizarPendentesPorDisciplina(): void {
+  const containerEl = document.getElementById("painel-pendentes-disciplina");
+  if (!containerEl) return;
+
+  containerEl.innerHTML = "";
+
+  for (const workspace of painel.listarWorkspaces()) {
+    const linha = document.createElement("li");
+    linha.className = "pendente-disciplina";
+    linha.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}: ${workspace.contarAtividadesPendentes()}`;
+    containerEl.appendChild(linha);
+  }
 }
 
 function formatarData(data: Date): string {
@@ -200,6 +216,7 @@ function renderizarListaDestaques(containerId: string, atividades: AtividadePrat
 
 function renderizarPainelGeral(): void {
   renderizarContadores();
+  renderizarPendentesPorDisciplina();
   renderizarListaDestaques(
     "painel-atrasos",
     painel.obterAtividadesEmAtraso(),

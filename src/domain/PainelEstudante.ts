@@ -72,6 +72,24 @@ export class PainelEstudante {
     return this.obterAtividadesEmAtraso().length;
   }
 
+  /**
+   * Atividades concluídas dentro da janela dos últimos `dias` dias (a tela usa
+   * 7 para a semana e 30 para o mês). Lembretes não entram na conta.
+   */
+  public contarConcluidasNosUltimosDias(dias: number): number {
+    const agora = new Date().getTime();
+    const inicio = agora - dias * 24 * 60 * 60 * 1000;
+
+    return this.listarAtividades().filter((atividade) => {
+      const conclusao = atividade.getDataConclusao();
+      return (
+        conclusao !== undefined &&
+        conclusao.getTime() >= inicio &&
+        conclusao.getTime() <= agora
+      );
+    }).length;
+  }
+
   private listarAtividades(): AtividadePratica[] {
     return this.workspaces.flatMap((ws) => ws.listarAtividades());
   }

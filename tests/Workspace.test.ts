@@ -384,3 +384,19 @@ describe("Workspace - filtrarAtividadesPorOrigem", () => {
     expect(ids(workspace.filtrarAtividadesPorOrigem("PROFESSOR"))).toEqual(["prof"]);
   });
 });
+
+describe("Workspace - contarAtividadesPendentes", () => {
+  it("conta só atividades pendentes, sem concluídas nem lembretes", () => {
+    workspace.adicionarItem(criarAtividade("a1", emMs(AGORA, MS_DIA)));
+    workspace.adicionarItem(criarAtividade("a2", emMs(AGORA, -MS_DIA)));
+    workspace.adicionarItem(criarAtividade("a3", emMs(AGORA, MS_DIA), { concluida: true }));
+    workspace.adicionarItem(criarTrabalho("t1", emMs(AGORA, 2 * MS_DIA)));
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.contarAtividadesPendentes()).toBe(3);
+  });
+
+  it("devolve zero em workspace vazio", () => {
+    expect(workspace.contarAtividadesPendentes()).toBe(0);
+  });
+});
