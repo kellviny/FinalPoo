@@ -1,5 +1,5 @@
 import { AtividadePratica } from "./AtividadePratica";
-import { EtapaTrabalho, ItemChecklist, OrigemAtividade } from "./types";
+import { EtapaTrabalho, ItemChecklist, ItemSerializado, OrigemAtividade } from "./types";
 
 /**
  * 3.2.3 Subclasse Concreta: TrabalhoEmGrupo
@@ -112,6 +112,16 @@ export class TrabalhoEmGrupo extends AtividadePratica {
     }
 
     return Math.round((etapasEntregues / this.etapas.length) * 100);
+  }
+
+  public override paraSerializado(): ItemSerializado {
+    // Reaproveita os campos da atividade e acrescenta os do trabalho em grupo
+    const dados = super.paraSerializado();
+    dados.tipo = "TRABALHO_GRUPO";
+    dados.colegasDeEquipe = [...this.colegasDeEquipe];
+    dados.papelDoAluno = this.papelDoAluno;
+    dados.etapas = this.getEtapas().map((etapa) => ({ ...etapa }));
+    return dados;
   }
 
   public getColegasDeEquipe(): ReadonlyArray<string> {

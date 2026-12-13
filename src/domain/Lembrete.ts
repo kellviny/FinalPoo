@@ -1,4 +1,5 @@
 import { ItemAcademico } from "./ItemAcademico";
+import { ItemSerializado } from "./types";
 
 /**
  * 3.2.4 Subclasse Concreta: Lembrete
@@ -79,6 +80,21 @@ export class Lembrete extends ItemAcademico {
 
   public override comoLembrete(): Lembrete {
     return this;
+  }
+
+  public paraSerializado(): ItemSerializado {
+    return {
+      id: this.id,
+      tipo: "LEMBRETE",
+      titulo: this.titulo,
+      descricao: this.descricao,
+      dataCriacao: this.dataCriacao.toISOString(),
+      workspaceId: this.workspaceId,
+      dataAviso: this.dataAviso?.toISOString(),
+      fixado: this.fixado,
+      etiqueta: this.etiqueta,
+      arquivado: this.arquivado,
+    };
   }
 
   public isFixado(): boolean {

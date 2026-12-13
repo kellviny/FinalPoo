@@ -1,7 +1,7 @@
 import { AtividadePratica } from "./AtividadePratica";
 import { ItemAcademico } from "./ItemAcademico";
 import { Lembrete } from "./Lembrete";
-import { OrigemAtividade } from "./types";
+import { OrigemAtividade, WorkspaceSerializado } from "./types";
 
 /**
  * 3.1 Workspace de Disciplina
@@ -35,6 +35,20 @@ export class Workspace {
     this.professor = professor.trim();
     this.salaOuLink = salaOuLink?.trim();
     this.horario = horario?.trim();
+  }
+
+  /**
+   * Converte o workspace e todos os seus itens em um objeto simples, pronto para JSON.
+   */
+  public paraSerializado(): WorkspaceSerializado {
+    return {
+      codigo: this.codigo,
+      nome: this.nome,
+      professor: this.professor,
+      salaOuLink: this.salaOuLink,
+      horario: this.horario,
+      itens: this.itens.map((item) => item.paraSerializado()),
+    };
   }
 
   public getCodigo(): string {

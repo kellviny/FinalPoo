@@ -3,13 +3,12 @@ import {
   AtividadePratica,
   DadosIniciais,
   ItemAcademico,
-  ItemSerializado,
-  Lembrete,
   OrigemAtividade,
   PainelEstudante,
   TrabalhoEmGrupo,
   Workspace,
 } from "../domain";
+import { carregarPainelSalvo, criarPainelAPartirDeDados, salvarPainel } from "./persistencia";
 
 /**
  * Camada de Visão — Ponto de entrada da aplicação.
@@ -18,78 +17,16 @@ import {
  */
 type Tela = "painel" | "workspace";
 
-const painel = new PainelEstudante();
+const painel = iniciarPainel();
 let workspaceSelecionado: Workspace | undefined;
 
-function instanciarItemDoJson(raw: ItemSerializado): ItemAcademico {
-  const dataCriacao = new Date(raw.dataCriacao);
-
-  if (raw.tipo === "TRABALHO_GRUPO") {
-    return new TrabalhoEmGrupo(
-      raw.id,
-      raw.titulo,
-      raw.descricao,
-      raw.workspaceId,
-      new Date(raw.dataLimite ?? Date.now()),
-      raw.colegasDeEquipe ?? [],
-      raw.papelDoAluno ?? "Integrante",
-      raw.etapas ?? [],
-      raw.origem ?? "PROFESSOR",
-      raw.checklist ?? [],
-      raw.linkEntrega,
-      raw.concluida ?? false,
-      raw.dataConclusao ? new Date(raw.dataConclusao) : undefined,
-      dataCriacao
-    );
+function iniciarPainel(): PainelEstudante {
+  // Usa os dados salvos no navegador; sem nada salvo (ou dados inválidos), usa os iniciais
+  const salvo = carregarPainelSalvo();
+  if (salvo !== undefined) {
+    return salvo;
   }
-
-  if (raw.tipo === "ATIVIDADE_PRATICA") {
-    return new AtividadePratica(
-      raw.id,
-      raw.titulo,
-      raw.descricao,
-      raw.workspaceId,
-      new Date(raw.dataLimite ?? Date.now()),
-      raw.origem ?? "PROFESSOR",
-      raw.checklist ?? [],
-      raw.linkEntrega,
-      raw.concluida ?? false,
-      raw.dataConclusao ? new Date(raw.dataConclusao) : undefined,
-      dataCriacao
-    );
-  }
-
-  return new Lembrete(
-    raw.id,
-    raw.titulo,
-    raw.descricao,
-    raw.workspaceId,
-    raw.etiqueta ?? "Geral",
-    raw.fixado ?? false,
-    raw.dataAviso ? new Date(raw.dataAviso) : undefined,
-    raw.arquivado ?? false,
-    dataCriacao
-  );
-}
-
-function carregarDadosIniciais(): void {
-  const dados = dadosIniciaisJson as DadosIniciais;
-
-  for (const wsRaw of dados.workspaces) {
-    const workspace = new Workspace(
-      wsRaw.codigo,
-      wsRaw.nome,
-      wsRaw.professor,
-      wsRaw.salaOuLink,
-      wsRaw.horario
-    );
-
-    for (const itemRaw of wsRaw.itens) {
-      workspace.adicionarItem(instanciarItemDoJson(itemRaw));
-    }
-
-    painel.adicionarWorkspace(workspace);
-  }
+  return criarPainelAPartirDeDados(dadosIniciaisJson as DadosIniciais);
 }
 
 function mostrarTela(tela: Tela): void {
@@ -417,6 +354,7 @@ function tratarEnvioFormulario(evento: Event): void {
   form.reset();
   alternarCamposGrupo();
   mostrarErro("");
+  salvarPainel(painel);
   renderizarItensDoWorkspace(ws);
   renderizarPainelGeral();
 }
@@ -439,7 +377,6 @@ function configurarNavegacao(): void {
 }
 
 // Inicialização da aplicação
-carregarDadosIniciais();
 renderizarWorkspaces();
 renderizarPainelGeral();
 configurarFormulario();

@@ -1,6 +1,7 @@
 import { AtividadePratica } from "./AtividadePratica";
 import { ItemAcademico } from "./ItemAcademico";
 import { Lembrete } from "./Lembrete";
+import { DadosIniciais } from "./types";
 import { Workspace } from "./Workspace";
 
 /**
@@ -22,6 +23,14 @@ export class PainelEstudante {
   public buscarWorkspacePorCodigo(codigo: string): Workspace | undefined {
     const codigoNormalizado = codigo.trim().toUpperCase();
     return this.workspaces.find((ws) => ws.getCodigo() === codigoNormalizado);
+  }
+
+  /**
+   * Converte todos os workspaces em um objeto simples, no mesmo formato do
+   * dados-iniciais.json, para a Visão gravar no navegador.
+   */
+  public paraSerializado(): DadosIniciais {
+    return { workspaces: this.workspaces.map((ws) => ws.paraSerializado()) };
   }
 
   public listarWorkspaces(): ReadonlyArray<Workspace> {
