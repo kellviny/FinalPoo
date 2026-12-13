@@ -243,3 +243,14 @@ body {
 #painel-atrasos .destaque-item {
   border-left-color: #b00020;
 }
+
+.lista-simples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pendente-disciplina {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}

@@ -21,6 +21,13 @@ function criarAtividade(
   );
 }
 
+function criarConcluida(id: string, codigo: string, conclusao: Date): AtividadePratica {
+  return new AtividadePratica(
+    id, `Atividade ${id}`, "Descrição", codigo, emDias(30), "PROFESSOR", [], undefined,
+    true, conclusao, CRIACAO
+  );
+}
+
 function criarTrabalho(id: string, codigo: string, dataLimite: Date): TrabalhoEmGrupo {
   return new TrabalhoEmGrupo(
     id, `Trabalho ${id}`, "Descrição", codigo, dataLimite, ["Ana"], "Relator",
@@ -85,5 +92,25 @@ describe("PainelEstudante - contadores", () => {
     expect(painel.contarAtividadesPendentes()).toBe(2);
     expect(painel.contarAtividadesConcluidas()).toBe(1);
     expect(painel.contarAtividadesEmAtraso()).toBe(1);
+  });
+});
+
+describe("PainelEstudante - concluídas nos últimos dias", () => {
+  it("conta só as concluídas dentro da janela, de todos os workspaces", () => {
+    poo.adicionarItem(criarConcluida("hoje", "POO", AGORA));
+    poo.adicionarItem(criarConcluida("limite", "POO", emDias(-7)));
+    bd.adicionarItem(criarConcluida("tres-dias", "BD", emDias(-3)));
+    bd.adicionarItem(criarConcluida("vinte-dias", "BD", emDias(-20)));
+    bd.adicionarItem(criarConcluida("fora-do-mes", "BD", emDias(-31)));
+
+    expect(painel.contarConcluidasNosUltimosDias(7)).toBe(3);
+    expect(painel.contarConcluidasNosUltimosDias(30)).toBe(4);
+  });
+
+  it("ignora pendentes e lembretes", () => {
+    poo.adicionarItem(criarAtividade("pendente", "POO", emDias(2)));
+    poo.adicionarItem(criarLembrete("l1", "POO"));
+
+    expect(painel.contarConcluidasNosUltimosDias(7)).toBe(0);
   });
 });

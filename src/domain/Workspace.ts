@@ -181,6 +181,14 @@ export class Workspace {
     return this.itens.filter((item) => item.contaComoAtividade()).length;
   }
 
+  /**
+   * Conta só as atividades pendentes (sem lembretes), para o painel mostrar
+   * as pendências de cada disciplina.
+   */
+  public contarAtividadesPendentes(): number {
+    return this.listarAtividades().filter((atividade) => atividade.estaPendente()).length;
+  }
+
   public calcularTaxaConclusao(): number {
     const total = this.obterTotalAtividades();
     if (total === 0) {

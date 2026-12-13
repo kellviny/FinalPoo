@@ -196,6 +196,7 @@ class Workspace #E8F5E9 {
   + ordenarPorDataCadastro(): ItemAcademico[]
   + filtrarAtividadesPorOrigem(\n    origem: OrigemAtividade): AtividadePratica[]
   + obterTotalAtividades(): number
+  + contarAtividadesPendentes(): number
   + calcularTaxaConclusao(): number
   .. Getters ..
   + getCodigo(): string
@@ -220,6 +221,7 @@ class PainelEstudante #E8F5E9 {
   + contarAtividadesPendentes(): number
   + contarAtividadesConcluidas(): number
   + contarAtividadesEmAtraso(): number
+  + contarConcluidasNosUltimosDias(dias: number): number
   - listarAtividades(): AtividadePratica[]
 }
 
