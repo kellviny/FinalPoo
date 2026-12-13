@@ -97,6 +97,26 @@
             <p id="form-erro" class="erro" role="alert"></p>
             <button type="submit">Cadastrar</button>
           </form>
+          <form id="form-lembrete" class="form-atividade">
+            <h3>Novo lembrete</h3>
+            <label>Título
+              <input type="text" id="campo-lembrete-titulo" />
+            </label>
+            <label>Descrição
+              <textarea id="campo-lembrete-descricao" rows="2"></textarea>
+            </label>
+            <label>Etiqueta
+              <input type="text" id="campo-lembrete-etiqueta" />
+            </label>
+            <label>Data do aviso (opcional)
+              <input type="date" id="campo-lembrete-data-aviso" />
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="campo-lembrete-fixado" /> Fixar no topo
+            </label>
+            <p id="form-lembrete-erro" class="erro" role="alert"></p>
+            <button type="submit">Salvar lembrete</button>
+          </form>
           <div id="itens-container" class="items-list"></div>
         </div>
       </section>
