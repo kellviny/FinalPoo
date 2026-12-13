@@ -254,3 +254,12 @@ body {
   padding: 0.4rem 0;
   border-bottom: 1px solid #e5e7eb;
 }
+
+/* Painel Geral: busca global */
+.campo-busca {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}

@@ -227,6 +227,74 @@ function renderizarPainelGeral(): void {
     painel.obterProximosPrazosDaSemana(),
     "Nenhum prazo nos próximos 7 dias."
   );
+  renderizarMuralFixados();
+  atualizarBusca();
+}
+
+/**
+ * Cartão de qualquer item do workspace: o texto vem de obterExibicaoFormatada(),
+ * então a tela não precisa saber se é atividade, trabalho ou lembrete.
+ */
+function criarCartaoItem(item: ItemAcademico): HTMLElement {
+  const workspace = painel.buscarWorkspacePorCodigo(item.getWorkspaceId());
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "item-card destaque-item";
+
+  const texto = document.createElement("strong");
+  texto.textContent = item.obterExibicaoFormatada();
+
+  const meta = document.createElement("small");
+  meta.className = "destaque-meta";
+  meta.textContent = workspace
+    ? `${workspace.getCodigo()} — ${workspace.getNome()}`
+    : item.getWorkspaceId();
+
+  botao.append(texto, meta);
+  if (workspace) {
+    botao.addEventListener("click", () => abrirWorkspace(workspace));
+  } else {
+    botao.disabled = true;
+  }
+  return botao;
+}
+
+function renderizarListaItens(containerId: string, itens: ItemAcademico[], vazio: string): void {
+  const containerEl = document.getElementById(containerId);
+  if (!containerEl) return;
+
+  containerEl.innerHTML = "";
+  if (itens.length === 0) {
+    const aviso = document.createElement("p");
+    aviso.className = "vazio";
+    aviso.textContent = vazio;
+    containerEl.appendChild(aviso);
+    return;
+  }
+  for (const item of itens) {
+    containerEl.appendChild(criarCartaoItem(item));
+  }
+}
+
+function renderizarMuralFixados(): void {
+  renderizarListaItens("painel-fixados", painel.obterMuralLembretesFixados(), "Nenhum lembrete fixado.");
+}
+
+function atualizarBusca(): void {
+  const termo = valorDe("campo-busca");
+  const resultadoEl = document.getElementById("painel-busca");
+  if (!resultadoEl) return;
+
+  if (termo === "") {
+    resultadoEl.innerHTML = "";
+    return;
+  }
+  renderizarListaItens("painel-busca", painel.buscarGlobalPorTexto(termo), "Nenhum item encontrado.");
+}
+
+function configurarBusca(): void {
+  document.getElementById("campo-busca")?.addEventListener("input", atualizarBusca);
 }
 
 function abrirWorkspace(workspace: Workspace): void {
@@ -376,4 +444,5 @@ renderizarWorkspaces();
 renderizarPainelGeral();
 configurarFormulario();
 configurarNavegacao();
+configurarBusca();
 mostrarTela("painel");
