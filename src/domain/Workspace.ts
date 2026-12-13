@@ -137,12 +137,21 @@ export class Workspace {
   }
 
   public listarLembretesFixados(): Lembrete[] {
-    // TODO (Colaborador): Filtrar lembretes fixados no topo do workspace
-    return [];
+    const fixados: Lembrete[] = [];
+    for (const item of this.itens) {
+      const lembrete = item.comoLembrete();
+      if (lembrete !== undefined && lembrete.isFixado()) {
+        fixados.push(lembrete);
+      }
+    }
+    return fixados;
   }
 
+  /**
+   * Busca o termo no título e na descrição, sem diferenciar maiúsculas de
+   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens.
+   */
   public buscarPorTexto(termo: string): ItemAcademico[] {
-    // TODO (Colaborador): Buscar por palavras-chave no título ou na descrição
     const busca = termo.trim().toLowerCase();
     if (!busca) {
       return [...this.itens];

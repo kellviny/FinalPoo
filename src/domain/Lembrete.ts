@@ -77,6 +77,10 @@ export class Lembrete extends ItemAcademico {
     return this.arquivado;
   }
 
+  public override comoLembrete(): Lembrete {
+    return this;
+  }
+
   public isFixado(): boolean {
     return this.fixado;
   }
