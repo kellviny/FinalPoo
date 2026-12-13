@@ -89,7 +89,7 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 |---|---|---|
 | Francisco Kellviny Cruz Feitosa | [@kellviny](https://github.com/kellviny) | Estrutura inicial do projeto (ambiente, camadas, esqueleto das classes), `dados-iniciais.json` e primeira versão da tela |
 | Isabele Rodrigues de Souza | [@isarodrr](https://github.com/isarodrr) | Arquivamento de lembretes, contadores e navegação do Painel Geral, ordenação e filtro por origem, edição de checklist e etapas, busca global e mural de fixados na tela |
-| Fredson Medeiros | [@fredszn](https://github.com/fredszn) | `TrabalhoEmGrupo` (etapas e progresso), métricas do `Workspace`, contadores por período, lembretes fixados, formulário de atividades e testes de domínio |
+| Fredson Anderson Andrade Silva Medeiros | [@fredszn](https://github.com/fredszn) | `TrabalhoEmGrupo` (etapas e progresso), métricas do `Workspace`, contadores por período, lembretes fixados, formulário de atividades e testes de domínio |
 | Thalyson Whendell Silva Nascimento | [@ThalysonWh](https://github.com/ThalysonWh) | Validações de datas e de conclusão, regras de inclusão do `Workspace` e configuração dos testes (Vitest) |
 
 ---
