@@ -136,11 +136,15 @@ export class Workspace {
     return this.listarAtividades().filter((atividade) => atividade.verificarSeAtrasada());
   }
 
+  /**
+   * Devolve os lembretes fixados que não estão arquivados. Arquivado sai das
+   * listagens da tela, então também não deve aparecer no mural de fixados.
+   */
   public listarLembretesFixados(): Lembrete[] {
     const fixados: Lembrete[] = [];
     for (const item of this.itens) {
       const lembrete = item.comoLembrete();
-      if (lembrete !== undefined && lembrete.isFixado()) {
+      if (lembrete !== undefined && lembrete.isFixado() && !lembrete.estaArquivado()) {
         fixados.push(lembrete);
       }
     }

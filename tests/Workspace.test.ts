@@ -413,6 +413,16 @@ describe("Workspace - listarLembretesFixados", () => {
     expect(fixados[0].getId()).toBe("l1");
   });
 
+  it("não devolve lembretes fixados que estão arquivados", () => {
+    workspace.adicionarItem(criarLembrete("l1", { fixado: true, arquivado: true }));
+    workspace.adicionarItem(criarLembrete("l2", { fixado: true }));
+
+    const fixados = workspace.listarLembretesFixados();
+
+    expect(fixados).toHaveLength(1);
+    expect(fixados[0].getId()).toBe("l2");
+  });
+
   it("devolve lista vazia quando não há lembretes fixados", () => {
     workspace.adicionarItem(criarLembrete("l1"));
 
