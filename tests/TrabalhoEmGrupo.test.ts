@@ -281,3 +281,20 @@ describe("TrabalhoEmGrupo - casos de erro", () => {
     ).toThrow(Error);
   });
 });
+
+describe("TrabalhoEmGrupo - adicionarEtapa", () => {
+  it("adiciona etapa não entregue", () => {
+    const trabalho = criarTrabalho({ etapas: [] });
+    trabalho.adicionarEtapa("Diagrama UML", "Bruno");
+    expect(trabalho.getEtapas()).toEqual([{ titulo: "Diagrama UML", responsavel: "Bruno", entregue: false }]);
+  });
+
+  it("rejeita etapa sem título, sem responsável ou em trabalho concluído", () => {
+    const trabalho = criarTrabalho({ etapas: [] });
+    expect(() => trabalho.adicionarEtapa("  ", "Bruno")).toThrow(Error);
+    expect(() => trabalho.adicionarEtapa("Diagrama UML", "")).toThrow(Error);
+
+    const concluido = criarTrabalho({ etapas: [etapa("E1", true)], concluida: true, dataConclusao: AGORA });
+    expect(() => concluido.adicionarEtapa("Nova etapa", "Ana")).toThrow(Error);
+  });
+});

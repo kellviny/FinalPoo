@@ -12,12 +12,6 @@
 '    6. Conceitos de POO e legenda
 '
 '  Cores:  amarelo = classe base | azul = itens | verde = agregados | lilas = tipos
-'
-'  PENDENTE (estao no diagrama, mas ainda NAO existem no codigo):
-'    - AtividadePratica.adicionarItemChecklist()
-'    - AtividadePratica.alternarItemChecklist()
-'    - TrabalhoEmGrupo.adicionarEtapa()
-'  Implementar no .ts ou remover daqui antes da entrega.
 ' =====================================================================
 
 
@@ -115,7 +109,6 @@ class AtividadePratica #E3F2FD {
   + verificarSeAtrasada(): boolean
   + calcularDiasRestantes(): number
   - obterInicioDoDia(data: Date): number
-  ' PENDENTE no codigo
   + adicionarItemChecklist(descricao: string): void
   + alternarItemChecklist(indice: number): void
   .. Getters ..
@@ -138,7 +131,6 @@ class TrabalhoEmGrupo #E3F2FD {
   + obterExibicaoFormatada(): string
   + marcarComoConcluida(): void
   .. Comportamento ..
-  ' PENDENTE no codigo
   + adicionarEtapa(titulo: string, responsavel: string): void
   + marcarEtapaComoEntregue(indice: number): void
   + calcularProgressoPercentual(): number

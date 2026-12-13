@@ -83,6 +83,24 @@ export class AtividadePratica extends ItemAcademico {
     this.dataConclusao = new Date();
   }
 
+  /**
+   * Acrescenta um passo novo ao checklist; todo passo nasce não feito.
+   */
+  public adicionarItemChecklist(descricao: string): void {
+    this.validarTextoObrigatorio(descricao, "Descrição do passo");
+    this.checklist.push({ descricao: descricao.trim(), feita: false });
+  }
+
+  /**
+   * Marca o passo como feito ou desfaz a marcação.
+   */
+  public alternarItemChecklist(indice: number): void {
+    if (!Number.isInteger(indice) || indice < 0 || indice >= this.checklist.length) {
+      throw new Error("Índice de passo do checklist inválido.");
+    }
+    this.checklist[indice].feita = !this.checklist[indice].feita;
+  }
+
   public verificarSeAtrasada(): boolean {
     if (!this.estaPendente()) {
       return false;
