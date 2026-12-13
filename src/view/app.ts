@@ -228,7 +228,14 @@ function renderizarWorkspaces(): void {
   for (const ws of workspaces) {
     const li = document.createElement("li");
     li.className = "workspace-item";
-    li.innerHTML = `<strong>${ws.getCodigo()}</strong> — ${ws.getNome()}<br/><small>${ws.getProfessor()}</small>`;
+
+    const codigoEl = document.createElement("strong");
+    codigoEl.textContent = ws.getCodigo();
+
+    const professorEl = document.createElement("small");
+    professorEl.textContent = ws.getProfessor();
+
+    li.append(codigoEl, ` — ${ws.getNome()}`, document.createElement("br"), professorEl);
     li.addEventListener("click", () => abrirWorkspace(ws));
     listaEl.appendChild(li);
   }
