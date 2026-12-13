@@ -1,84 +1,102 @@
 # AcademiaFlow — Organização de Atividades e Lembretes Acadêmicos
 
-Trabalho Final da disciplina de **Programação Orientada a Objetos (POO)** com **TypeScript** — Curso de Tecnologia em Análise e Desenvolvimento de Sistemas (ADS) — Prof. Iallen Gábio.
+Trabalho Final da disciplina de **Programação Orientada a Objetos (POO)** com **TypeScript** — Tecnologia em Análise e Desenvolvimento de Sistemas (ADS) — Prof. Iallen Gábio.
 
 ---
 
-## 1. Sobre o Projeto
+## 1. Sobre o projeto
 
-O **AcademiaFlow** é um sistema de gerenciamento de rotina de estudos organizado em **Workspaces por Disciplina**. Ele permite cadastrar, acompanhar, filtrar e ordenar demandas acadêmicas respeitando os pilares de POO (**Encapsulamento, Herança, Polimorfismo, Composição e Agregação**) e a separação estrita em camadas (**Domínio × Visão**).
+O **AcademiaFlow** organiza a rotina de estudos em **Workspaces por Disciplina**. Em cada disciplina o estudante cadastra atividades práticas (do professor ou de autoestudo), trabalhos em grupo e lembretes. O **Painel Geral** reúne tudo: contadores de produtividade, atividades em atraso, prazos dos próximos 7 dias, pendentes por disciplina, busca global e o mural de lembretes fixados.
+
+O foco é a modelagem orientada a objetos (encapsulamento, herança, polimorfismo, composição e agregação) com separação estrita entre **Domínio** e **Visão**.
 
 ---
 
-## 2. Arquitetura em Camadas (Fácil de Explicar na Apresentação)
+## 2. Como executar
 
-```text
-academia-flow/
-├── docs/
-│   └── diagrama-classes.puml       # Diagrama de Classes UML (PlantUML)
-├── src/
-│   ├── domain/                     # CAMADA DE DOMÍNIO (100% pura, sem HTML/DOM/LocalStorage)
-│   │   ├── types.ts                # Tipos e interfaces auxiliares
-│   │   ├── ItemAcademico.ts        # Classe Base Abstrata
-│   │   ├── AtividadePratica.ts     # Subclasse: Atividades individuais (Professor/Autoestudo)
-│   │   ├── TrabalhoEmGrupo.ts      # Subclasse: Atividades em equipe e etapas
-│   │   ├── Lembrete.ts             # Subclasse: Avisos e lembretes fixáveis
-│   │   ├── Workspace.ts            # Agregado que compõe e gerencia a coleção polimórfica
-│   │   ├── PainelEstudante.ts      # Painel Geral / Dashboard consolidado
-│   │   └── index.ts                # Exportações centralizadas do domínio
-│   └── view/                       # CAMADA DE VISÃO (Interface gráfica, eventos e LocalStorage)
-│       ├── app.ts                  # Controlador de tela que consome a Camada de Domínio
-│       └── styles.css              # Estilização da interface
-├── dados-iniciais.json             # Cenário realista pré-populado (4 disciplinas de ADS)
-├── index.html                      # Página principal da aplicação
-├── package.json                    # Scripts (npm install / npm start) e dependências
-└── tsconfig.json                   # Configuração TypeScript estrita (sem uso de 'any')
+Pré-requisito: **Node.js 18 ou superior**.
+
+```bash
+git clone https://github.com/kellviny/FinalPoo.git
+cd FinalPoo
+npm install
+npm start
 ```
 
-### Regras de Ouro da Arquitetura
-1. **O Domínio não conhece a Visão**: Nenhum arquivo dentro de `src/domain/` utiliza `document`, `window`, `alert()` ou `localStorage`.
-2. **A Visão delega as regras para o Domínio**: A tela apenas captura eventos do usuário, invoca os métodos das classes de domínio e exibe os resultados.
+O `npm start` sobe o servidor de desenvolvimento (Vite) e abre a aplicação no navegador.
+
+| Comando | O que faz |
+|---|---|
+| `npm start` | Servidor de desenvolvimento, abrindo o navegador |
+| `npm test` | Testes unitários do domínio (Vitest) |
+| `npm run typecheck` | Verificação de tipos com `strict: true`, sem `any` |
+| `npm run build` | Verifica os tipos e gera a versão de produção em `dist/` |
 
 ---
 
-## 3. Como Executar o Projeto
+## 3. Arquitetura: Domínio × Visão
 
-Pré-requisito: **Node.js** (versão 18 ou superior).
+```text
+FinalPoo/
+├── docs/
+│   └── diagrama-classes.puml   # Diagrama de classes (PlantUML)
+├── src/
+│   ├── domain/                 # CAMADA DE DOMÍNIO: classes puras, sem DOM
+│   │   ├── types.ts            # Tipos auxiliares (OrigemAtividade, ItemChecklist, EtapaTrabalho)
+│   │   ├── ItemAcademico.ts    # Classe base abstrata
+│   │   ├── AtividadePratica.ts # Atividade individual (professor ou autoestudo)
+│   │   ├── TrabalhoEmGrupo.ts  # Trabalho em equipe, com etapas
+│   │   ├── Lembrete.ts         # Aviso fixável e arquivável
+│   │   ├── Workspace.ts        # Disciplina: compõe e gerencia os itens
+│   │   ├── PainelEstudante.ts  # Painel Geral: agrega as disciplinas
+│   │   └── index.ts            # Exportações do domínio
+│   └── view/                   # CAMADA DE VISÃO: tela e eventos
+│       ├── app.ts              # Carrega os dados e chama o domínio
+│       └── styles.css
+├── tests/                      # Testes unitários do domínio (Vitest)
+├── dados-iniciais.json         # Cenário de demonstração (4 disciplinas de ADS)
+└── index.html
+```
 
-1. Instale as dependências do projeto:
-   ```bash
-   npm install
-   ```
-
-2. Inicie o servidor de desenvolvimento (abre automaticamente no navegador):
-   ```bash
-   npm start
-   ```
-
-3. Para validar a tipagem estrita do TypeScript (`strict: true`, sem `any`):
-   ```bash
-   npm run typecheck
-   ```
+**Regras de ouro**
+1. **O Domínio não conhece a Visão:** nenhum arquivo de `src/domain/` usa `document`, `window`, `alert()` ou `localStorage`.
+2. **A Visão delega as regras ao Domínio:** a tela não decide atraso, ordenação nem filtro; ela chama os métodos do domínio e mostra o resultado.
 
 ---
 
-## 4. Guia Rápido para os Colaboradores da Equipe
+## 4. Diagrama de classes
 
-Como cada classe está em um arquivo separado dentro de `src/domain/`, cada integrante pode trabalhar no seu arquivo sem gerar conflitos no Git:
+O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e documenta as classes do domínio, seus atributos, visibilidades, métodos e relacionamentos:
 
-1. **Clonar o repositório**:
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd fianlPoo
-   npm install
-   ```
-2. **Criar uma branch para sua tarefa**:
-   ```bash
-   git checkout -b feat/nome-da-sua-parte
-   ```
-3. **Fazer commits pequenos e objetivos (uma funcionalidade por commit)**:
-   ```bash
-   git add <arquivo-modificado>
-   git commit -m "feat(domain): implementa calculo de atraso em AtividadePratica"
-   git push origin feat/nome-da-sua-parte
-   ```
+- `ItemAcademico` é abstrata; `AtividadePratica` e `Lembrete` a estendem, e `TrabalhoEmGrupo` estende `AtividadePratica`.
+- `Workspace` **compõe** seus itens (um item não existe fora da sua disciplina).
+- `PainelEstudante` **agrega** os workspaces (a disciplina existe por conta própria).
+
+---
+
+## 5. Decisões de modelagem
+
+- **`TrabalhoEmGrupo` herda de `AtividadePratica`:** o enunciado diz que ele herda os atributos e prazos de uma atividade, então prazo e conclusão não são duplicados.
+- **Quando um `Lembrete` está pendente:** só quando tem data de aviso futura e não está arquivado; sem isso, lembrete não é obrigação de entrega.
+- **Lembretes não entram nas métricas:** total de atividades, taxa de conclusão e contadores usam `contaComoAtividade()`, que é `false` no `Lembrete`.
+- **Sem `instanceof` por tipo:** a coleção polimórfica é percorrida por métodos da hierarquia (`estaPendente()`, `obterExibicaoFormatada()`, `estaArquivado()`, `comoAtividade()`).
+
+---
+
+## 6. Integrantes e responsabilidades
+
+| Integrante | GitHub | Principais contribuições |
+|---|---|---|
+| Francisco Kellviny Cruz Feitosa | [@kellviny](https://github.com/kellviny) | Estrutura inicial do projeto (ambiente, camadas, esqueleto das classes), `dados-iniciais.json` e primeira versão da tela |
+| Isabele Rodrigues de Souza | [@isarodrr](https://github.com/isarodrr) | Arquivamento de lembretes, contadores e navegação do Painel Geral, ordenação e filtro por origem, edição de checklist e etapas, busca global e mural de fixados na tela |
+| Fredson Medeiros | [@fredszn](https://github.com/fredszn) | `TrabalhoEmGrupo` (etapas e progresso), métricas do `Workspace`, contadores por período, lembretes fixados, formulário de atividades e testes de domínio |
+| Thalyson Whendell Silva Nascimento | [@ThalysonWh](https://github.com/ThalysonWh) | Validações de datas e de conclusão, regras de inclusão do `Workspace` e configuração dos testes (Vitest) |
+
+---
+
+## 7. Como contribuir
+
+1. Crie uma branch para a sua tarefa: `git checkout -b feat/nome-da-tarefa`
+2. Faça commits pequenos e objetivos, no padrão `tipo(escopo): descrição`.
+3. Antes de abrir o pull request, rode `npm run typecheck` e `npm test`.
+4. Se a mudança tocar o domínio, atualize o `docs/diagrama-classes.puml` no mesmo PR.
