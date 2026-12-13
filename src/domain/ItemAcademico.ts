@@ -1,4 +1,5 @@
 import type { AtividadePratica } from "./AtividadePratica";
+import type { Lembrete } from "./Lembrete";
 
 /**
  * 3.2.1 Classe Base Abstrata: ItemAcademico
@@ -81,6 +82,14 @@ export abstract class ItemAcademico {
    * Assim, quem percorre a coleção obtém atividades tipadas sem usar instanceof.
    */
   public comoAtividade(): AtividadePratica | undefined {
+    return undefined;
+  }
+
+  /**
+   * Devolve este item como Lembrete, ou undefined quando ele não é um lembrete.
+   * Mesma ideia de comoAtividade(): Lembrete sobrescreve e devolve a si mesmo.
+   */
+  public comoLembrete(): Lembrete | undefined {
     return undefined;
   }
 

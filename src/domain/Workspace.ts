@@ -136,13 +136,26 @@ export class Workspace {
     return this.listarAtividades().filter((atividade) => atividade.verificarSeAtrasada());
   }
 
+  /**
+   * Devolve os lembretes fixados que não estão arquivados. Arquivado sai das
+   * listagens da tela, então também não deve aparecer no mural de fixados.
+   */
   public listarLembretesFixados(): Lembrete[] {
-    // TODO (Colaborador): Filtrar lembretes fixados no topo do workspace
-    return [];
+    const fixados: Lembrete[] = [];
+    for (const item of this.itens) {
+      const lembrete = item.comoLembrete();
+      if (lembrete !== undefined && lembrete.isFixado() && !lembrete.estaArquivado()) {
+        fixados.push(lembrete);
+      }
+    }
+    return fixados;
   }
 
+  /**
+   * Busca o termo no título e na descrição, sem diferenciar maiúsculas de
+   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens.
+   */
   public buscarPorTexto(termo: string): ItemAcademico[] {
-    // TODO (Colaborador): Buscar por palavras-chave no título ou na descrição
     const busca = termo.trim().toLowerCase();
     if (!busca) {
       return [...this.itens];

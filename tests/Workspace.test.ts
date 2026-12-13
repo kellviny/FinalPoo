@@ -400,3 +400,69 @@ describe("Workspace - contarAtividadesPendentes", () => {
     expect(workspace.contarAtividadesPendentes()).toBe(0);
   });
 });
+
+describe("Workspace - listarLembretesFixados", () => {
+  it("devolve só os lembretes fixados", () => {
+    workspace.adicionarItem(criarLembrete("l1", { fixado: true }));
+    workspace.adicionarItem(criarLembrete("l2", { fixado: false }));
+    workspace.adicionarItem(criarAtividade("a1", new Date(AGORA.getTime() + 86400000)));
+
+    const fixados = workspace.listarLembretesFixados();
+
+    expect(fixados).toHaveLength(1);
+    expect(fixados[0].getId()).toBe("l1");
+  });
+
+  it("não devolve lembretes fixados que estão arquivados", () => {
+    workspace.adicionarItem(criarLembrete("l1", { fixado: true, arquivado: true }));
+    workspace.adicionarItem(criarLembrete("l2", { fixado: true }));
+
+    const fixados = workspace.listarLembretesFixados();
+
+    expect(fixados).toHaveLength(1);
+    expect(fixados[0].getId()).toBe("l2");
+  });
+
+  it("devolve lista vazia quando não há lembretes fixados", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.listarLembretesFixados()).toEqual([]);
+  });
+});
+
+describe("Workspace - buscarPorTexto", () => {
+  it("encontra pelo título sem diferenciar maiúsculas", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.buscarPorTexto("LEMBRETE L1")).toHaveLength(1);
+  });
+
+  it("encontra pela descrição", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.buscarPorTexto("descrição")).toHaveLength(1);
+  });
+
+  it("ignora espaços extras no termo", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.buscarPorTexto("   lembrete   ")).toHaveLength(1);
+  });
+
+  it("devolve cópia da lista completa quando o termo é vazio", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+    workspace.adicionarItem(criarLembrete("l2"));
+
+    const resultado = workspace.buscarPorTexto("   ");
+
+    expect(resultado).toHaveLength(2);
+    resultado.pop();
+    expect(workspace.listarItens()).toHaveLength(2);
+  });
+
+  it("devolve lista vazia quando nada corresponde", () => {
+    workspace.adicionarItem(criarLembrete("l1"));
+
+    expect(workspace.buscarPorTexto("xyz")).toEqual([]);
+  });
+});
