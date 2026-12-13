@@ -3,6 +3,7 @@ import {
   AtividadePratica,
   DadosIniciais,
   ItemAcademico,
+  Lembrete,
   OrigemAtividade,
   PainelEstudante,
   TrabalhoEmGrupo,
@@ -267,6 +268,193 @@ function renderizarWorkspaces(): void {
   }
 }
 
+function obterOuCriarElementoAcoesErro(itensContainerEl: HTMLElement): HTMLElement {
+  let erroEl = document.getElementById("acoes-erro");
+  if (!erroEl) {
+    erroEl = document.createElement("p");
+    erroEl.id = "acoes-erro";
+    erroEl.className = "erro";
+    erroEl.setAttribute("role", "alert");
+    itensContainerEl.before(erroEl);
+  }
+  return erroEl;
+}
+
+function mostrarErroAcao(mensagem: string): void {
+  const itensContainerEl = document.getElementById("itens-container");
+  if (!itensContainerEl) return;
+  const erroEl = obterOuCriarElementoAcoesErro(itensContainerEl);
+  erroEl.textContent = mensagem;
+}
+
+function executarAcaoItem(workspace: Workspace, acao: () => void): void {
+  try {
+    acao();
+    mostrarErroAcao("");
+    salvarPainel(painel);
+    renderizarItensDoWorkspace(workspace);
+    renderizarPainelGeral();
+  } catch (erro) {
+    const { message } = erro as { message?: string };
+    mostrarErroAcao(message ?? "Não foi possível executar a ação.");
+  }
+}
+
+function criarBotaoAcao(rotulo: string, classeExtra: string, aoClicar: () => void): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = classeExtra ? `btn-acao ${classeExtra}` : "btn-acao";
+  btn.textContent = rotulo;
+  btn.addEventListener("click", aoClicar);
+  return btn;
+}
+
+function criarCartaoItemWorkspace(item: ItemAcademico, workspace: Workspace): HTMLElement {
+  const div = document.createElement("div");
+  div.className = "item-card";
+
+  const titulo = document.createElement("p");
+  titulo.className = "item-card-titulo";
+  titulo.textContent = item.obterExibicaoFormatada();
+  div.appendChild(titulo);
+
+  const atividade = item.comoAtividade();
+  if (atividade) {
+    const checklist = atividade.getChecklist();
+    if (checklist.length > 0) {
+      const listaChecklist = document.createElement("ul");
+      listaChecklist.className = "item-sublista";
+      checklist.forEach((passo, indice) => {
+        const li = document.createElement("li");
+        const texto = document.createElement("span");
+        texto.className = passo.feita ? "subitem-feito" : "";
+        texto.textContent = passo.descricao;
+
+        const btnPasso = criarBotaoAcao(
+          passo.feita ? "Desfazer passo" : "Marcar passo",
+          "",
+          () => executarAcaoItem(workspace, () => atividade.alternarItemChecklist(indice))
+        );
+        li.append(texto, btnPasso);
+        listaChecklist.appendChild(li);
+      });
+      div.appendChild(listaChecklist);
+    }
+  }
+
+  const trabalho = item.comoTrabalhoEmGrupo();
+  if (trabalho) {
+    const etapas = trabalho.getEtapas();
+    if (etapas.length > 0) {
+      const listaEtapas = document.createElement("ul");
+      listaEtapas.className = "item-sublista";
+      etapas.forEach((etapa, indice) => {
+        const li = document.createElement("li");
+        const texto = document.createElement("span");
+        texto.className = etapa.entregue ? "subitem-feito" : "";
+        texto.textContent = `${etapa.titulo} (${etapa.responsavel})`;
+
+        if (!etapa.entregue) {
+          const btnEntregar = criarBotaoAcao("Entregar etapa", "", () =>
+            executarAcaoItem(workspace, () => trabalho.marcarEtapaComoEntregue(indice))
+          );
+          li.append(texto, btnEntregar);
+        } else {
+          const entregue = document.createElement("small");
+          entregue.textContent = "Entregue";
+          li.append(texto, entregue);
+        }
+        listaEtapas.appendChild(li);
+      });
+      div.appendChild(listaEtapas);
+    }
+
+    if (!trabalho.isConcluida()) {
+      const formEtapa = document.createElement("form");
+      formEtapa.className = "form-etapa-inline";
+
+      const inputTitulo = document.createElement("input");
+      inputTitulo.type = "text";
+      inputTitulo.placeholder = "Nova etapa";
+
+      const inputResp = document.createElement("input");
+      inputResp.type = "text";
+      inputResp.placeholder = "Responsável";
+
+      const btnAddEtapa = document.createElement("button");
+      btnAddEtapa.type = "submit";
+      btnAddEtapa.className = "btn-acao";
+      btnAddEtapa.textContent = "Adicionar etapa";
+
+      formEtapa.append(inputTitulo, inputResp, btnAddEtapa);
+      formEtapa.addEventListener("submit", (e) => {
+        e.preventDefault();
+        executarAcaoItem(workspace, () => trabalho.adicionarEtapa(inputTitulo.value, inputResp.value));
+      });
+      div.appendChild(formEtapa);
+    }
+  }
+
+  const acoes = document.createElement("div");
+  acoes.className = "item-acoes";
+
+  if (atividade && atividade.estaPendente()) {
+    acoes.appendChild(
+      criarBotaoAcao("Concluir", "btn-acao-primario", () =>
+        executarAcaoItem(workspace, () => atividade.marcarComoConcluida())
+      )
+    );
+  }
+
+  const lembrete = item.comoLembrete();
+  if (lembrete) {
+    acoes.appendChild(
+      criarBotaoAcao(lembrete.isFixado() ? "Desafixar" : "Fixar", "", () =>
+        executarAcaoItem(workspace, () => lembrete.alternarFixacao())
+      )
+    );
+    acoes.appendChild(
+      criarBotaoAcao(lembrete.estaArquivado() ? "Desarquivar" : "Arquivar", "", () =>
+        executarAcaoItem(workspace, () => lembrete.alternarArquivamento())
+      )
+    );
+  }
+
+  acoes.appendChild(
+    criarBotaoAcao("Remover", "btn-acao-perigo", () =>
+      executarAcaoItem(workspace, () => workspace.removerItem(item.getId()))
+    )
+  );
+
+  div.appendChild(acoes);
+  return div;
+}
+
+function renderizarItensArquivados(workspace: Workspace, itensContainerEl: HTMLElement): void {
+  let secaoEl = document.getElementById("arquivados-container");
+  if (!secaoEl) {
+    secaoEl = document.createElement("section");
+    secaoEl.id = "arquivados-container";
+    secaoEl.className = "secao-arquivados";
+    itensContainerEl.after(secaoEl);
+  }
+
+  secaoEl.innerHTML = "";
+  const arquivados = workspace.listarItensArquivados();
+  if (arquivados.length === 0) return;
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = "Itens arquivados";
+  secaoEl.appendChild(titulo);
+
+  const lista = document.createElement("div");
+  lista.className = "items-list";
+  for (const item of arquivados) {
+    lista.appendChild(criarCartaoItemWorkspace(item, workspace));
+  }
+  secaoEl.appendChild(lista);
+}
+
 function renderizarItensDoWorkspace(workspace: Workspace): void {
   workspaceSelecionado = workspace;
   const itensContainerEl = document.getElementById("itens-container");
@@ -275,6 +463,7 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   const tituloEl = document.getElementById("workspace-titulo");
   if (tituloEl) tituloEl.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
 
+  obterOuCriarElementoAcoesErro(itensContainerEl);
   itensContainerEl.innerHTML = "";
   const itens = workspace.listarItensAtivos();
 
@@ -283,16 +472,13 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
     vazio.className = "vazio";
     vazio.textContent = "Nenhum item cadastrado.";
     itensContainerEl.appendChild(vazio);
-    return;
+  } else {
+    for (const item of itens) {
+      itensContainerEl.appendChild(criarCartaoItemWorkspace(item, workspace));
+    }
   }
 
-  // Polimorfismo em ação: cada subclasse responde a obterExibicaoFormatada() sem if/instanceof
-  for (const item of itens) {
-    const div = document.createElement("div");
-    div.className = "item-card";
-    div.textContent = item.obterExibicaoFormatada();
-    itensContainerEl.appendChild(div);
-  }
+  renderizarItensArquivados(workspace, itensContainerEl);
 }
 
 function valorDe(id: string): string {
@@ -304,8 +490,8 @@ function valorDe(id: string): string {
   return el ? el.value.trim() : "";
 }
 
-function mostrarErro(mensagem: string): void {
-  const erroEl = document.getElementById("form-erro");
+function mostrarErro(mensagem: string, elementId: string = "form-erro"): void {
+  const erroEl = document.getElementById(elementId);
   if (erroEl) erroEl.textContent = mensagem;
 }
 
@@ -365,9 +551,52 @@ function alternarCamposGrupo(): void {
   if (grupoEl && camposEl) camposEl.hidden = !grupoEl.checked;
 }
 
+function tratarEnvioLembrete(evento: Event): void {
+  evento.preventDefault();
+  const form = evento.target as HTMLFormElement;
+  const ws = workspaceSelecionado;
+  if (!ws) {
+    mostrarErro("Selecione um workspace antes de cadastrar.", "form-lembrete-erro");
+    return;
+  }
+
+  try {
+    const id = `${ws.getCodigo().toLowerCase()}-${Date.now()}`;
+    const titulo = valorDe("campo-lembrete-titulo");
+    const descricao = valorDe("campo-lembrete-descricao");
+    const etiqueta = valorDe("campo-lembrete-etiqueta");
+    const dataAvisoTexto = valorDe("campo-lembrete-data-aviso");
+    const dataAviso = dataAvisoTexto ? new Date(`${dataAvisoTexto}T23:59:59`) : undefined;
+    const fixado = (document.getElementById("campo-lembrete-fixado") as HTMLInputElement).checked;
+
+    const lembrete = new Lembrete(
+      id,
+      titulo,
+      descricao,
+      ws.getCodigo(),
+      etiqueta,
+      fixado,
+      dataAviso
+    );
+
+    ws.adicionarItem(lembrete);
+  } catch (erro) {
+    const { message } = erro as { message?: string };
+    mostrarErro(message ?? "Não foi possível cadastrar o lembrete.", "form-lembrete-erro");
+    return;
+  }
+
+  form.reset();
+  mostrarErro("", "form-lembrete-erro");
+  salvarPainel(painel);
+  renderizarItensDoWorkspace(ws);
+  renderizarPainelGeral();
+}
+
 function configurarFormulario(): void {
   document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
+  document.getElementById("form-lembrete")?.addEventListener("submit", tratarEnvioLembrete);
 }
 
 function configurarNavegacao(): void {
