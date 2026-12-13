@@ -1,5 +1,6 @@
 import type { AtividadePratica } from "./AtividadePratica";
 import type { Lembrete } from "./Lembrete";
+import type { ItemSerializado } from "./types";
 
 /**
  * 3.2.1 Classe Base Abstrata: ItemAcademico
@@ -92,6 +93,13 @@ export abstract class ItemAcademico {
   public comoLembrete(): Lembrete | undefined {
     return undefined;
   }
+
+  /**
+   * Converte o item em um objeto simples (datas como texto ISO), pronto para
+   * virar JSON. Cada subclasse completa com os seus campos. O domínio só monta
+   * o objeto; quem grava no navegador é a camada de Visão.
+   */
+  public abstract paraSerializado(): ItemSerializado;
 
   /**
    * Retorna a categoria textual do item

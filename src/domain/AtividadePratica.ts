@@ -1,5 +1,5 @@
 import { ItemAcademico } from "./ItemAcademico";
-import { ItemChecklist, OrigemAtividade } from "./types";
+import { ItemChecklist, ItemSerializado, OrigemAtividade } from "./types";
 
 /**
  * 3.2.2 Subclasse Concreta: AtividadePratica
@@ -67,6 +67,23 @@ export class AtividadePratica extends ItemAcademico {
 
   public contaComoAtividade(): boolean {
     return true;
+  }
+
+  public paraSerializado(): ItemSerializado {
+    return {
+      id: this.id,
+      tipo: "ATIVIDADE_PRATICA",
+      titulo: this.titulo,
+      descricao: this.descricao,
+      dataCriacao: this.dataCriacao.toISOString(),
+      workspaceId: this.workspaceId,
+      dataLimite: this.dataLimite.toISOString(),
+      concluida: this.concluida,
+      dataConclusao: this.dataConclusao?.toISOString(),
+      origem: this.origem,
+      checklist: this.getChecklist().map((item) => ({ ...item })),
+      linkEntrega: this.linkEntrega,
+    };
   }
 
   public override comoAtividade(): AtividadePratica {
