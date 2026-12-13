@@ -3,7 +3,6 @@ import {
   AtividadePratica,
   DadosIniciais,
   ItemAcademico,
-  Lembrete,
   OrigemAtividade,
   PainelEstudante,
   TrabalhoEmGrupo,
@@ -490,8 +489,8 @@ function valorDe(id: string): string {
   return el ? el.value.trim() : "";
 }
 
-function mostrarErro(mensagem: string, elementId: string = "form-erro"): void {
-  const erroEl = document.getElementById(elementId);
+function mostrarErro(mensagem: string): void {
+  const erroEl = document.getElementById("form-erro");
   if (erroEl) erroEl.textContent = mensagem;
 }
 
@@ -551,52 +550,9 @@ function alternarCamposGrupo(): void {
   if (grupoEl && camposEl) camposEl.hidden = !grupoEl.checked;
 }
 
-function tratarEnvioLembrete(evento: Event): void {
-  evento.preventDefault();
-  const form = evento.target as HTMLFormElement;
-  const ws = workspaceSelecionado;
-  if (!ws) {
-    mostrarErro("Selecione um workspace antes de cadastrar.", "form-lembrete-erro");
-    return;
-  }
-
-  try {
-    const id = `${ws.getCodigo().toLowerCase()}-${Date.now()}`;
-    const titulo = valorDe("campo-lembrete-titulo");
-    const descricao = valorDe("campo-lembrete-descricao");
-    const etiqueta = valorDe("campo-lembrete-etiqueta");
-    const dataAvisoTexto = valorDe("campo-lembrete-data-aviso");
-    const dataAviso = dataAvisoTexto ? new Date(`${dataAvisoTexto}T23:59:59`) : undefined;
-    const fixado = (document.getElementById("campo-lembrete-fixado") as HTMLInputElement).checked;
-
-    const lembrete = new Lembrete(
-      id,
-      titulo,
-      descricao,
-      ws.getCodigo(),
-      etiqueta,
-      fixado,
-      dataAviso
-    );
-
-    ws.adicionarItem(lembrete);
-  } catch (erro) {
-    const { message } = erro as { message?: string };
-    mostrarErro(message ?? "Não foi possível cadastrar o lembrete.", "form-lembrete-erro");
-    return;
-  }
-
-  form.reset();
-  mostrarErro("", "form-lembrete-erro");
-  salvarPainel(painel);
-  renderizarItensDoWorkspace(ws);
-  renderizarPainelGeral();
-}
-
 function configurarFormulario(): void {
   document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
-  document.getElementById("form-lembrete")?.addEventListener("submit", tratarEnvioLembrete);
 }
 
 function configurarNavegacao(): void {
