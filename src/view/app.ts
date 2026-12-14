@@ -18,7 +18,7 @@ import { carregarPainelSalvo, criarPainelAPartirDeDados, salvarPainel } from "./
  */
 type Tela = "painel" | "workspace";
 type FiltroWorkspace = "todos" | "pendentes" | "concluidas" | "fixados";
-type OrdenacaoWorkspace = "padrao" | "prazo" | "cadastro" | OrigemAtividade;
+type OrdenacaoWorkspace = "padrao" | "prazo" | "cadastro" | "origem" | OrigemAtividade;
 
 const painel = iniciarPainel();
 let workspaceSelecionado: Workspace | undefined;
@@ -69,7 +69,7 @@ function renderizarContadores(): void {
     criarContador("Concluídas", painel.contarAtividadesConcluidas(), "concluida"),
     criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso"),
     criarContador("Concluídas na semana", painel.contarConcluidasNosUltimosDias(7), "concluida"),
-    criarContador("Concluídas no mês", painel.contarConcluidasNosUltimosDias(30), "concluida")
+    criarContador("Concluídas no mês", painel.contarConcluidasNoMesAtual(), "concluida")
   );
 }
 
@@ -581,6 +581,7 @@ function obterItensFiltradosOuOrdenados(workspace: Workspace): ItemAcademico[] {
   const ordenacao = (valorDe("ordenacao-workspace") || "padrao") as OrdenacaoWorkspace;
   if (ordenacao === "prazo") return workspace.ordenarAtividadesPorPrazo();
   if (ordenacao === "cadastro") return workspace.ordenarPorDataCadastro();
+  if (ordenacao === "origem") return workspace.ordenarAtividadesPorOrigem();
   if (ordenacao === "PROFESSOR" || ordenacao === "AUTOESTUDO") {
     return workspace.filtrarAtividadesPorOrigem(ordenacao);
   }
@@ -729,6 +730,11 @@ function tratarEnvioLembrete(evento: Event): void {
 }
 
 function configurarFormulario(): void {
+  // O limite vem do domínio; o maxLength só evita digitar além dele
+  for (const id of ["campo-descricao", "campo-lembrete-descricao"]) {
+    const campo = document.getElementById(id) as HTMLTextAreaElement | null;
+    if (campo) campo.maxLength = ItemAcademico.TAMANHO_MAXIMO_DESCRICAO;
+  }
   document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
   document.getElementById("form-lembrete")?.addEventListener("submit", tratarEnvioLembrete);

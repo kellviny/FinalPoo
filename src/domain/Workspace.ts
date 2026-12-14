@@ -168,14 +168,16 @@ export class Workspace {
 
   /**
    * Busca o termo no título e na descrição, sem diferenciar maiúsculas de
-   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens.
+   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens
+   * ativos. Arquivados ficam de fora, com o mesmo critério de listarItensAtivos().
    */
   public buscarPorTexto(termo: string): ItemAcademico[] {
+    const ativos = this.listarItensAtivos();
     const busca = termo.trim().toLowerCase();
     if (!busca) {
-      return [...this.itens];
+      return ativos;
     }
-    return this.itens.filter(
+    return ativos.filter(
       (item) =>
         item.getTitulo().toLowerCase().includes(busca) ||
         item.getDescricao().toLowerCase().includes(busca)
@@ -199,6 +201,20 @@ export class Workspace {
   public ordenarPorDataCadastro(): ItemAcademico[] {
     return this.listarItensAtivos().sort(
       (a, b) => a.getDataCriacao().getTime() - b.getDataCriacao().getTime()
+    );
+  }
+
+  /**
+   * Critério "Por Origem" do 3.3: demandas do professor primeiro, depois as
+   * metas de autoestudo; dentro de cada grupo, do prazo mais próximo ao mais
+   * distante. Lembretes ficam de fora porque não têm origem.
+   */
+  public ordenarAtividadesPorOrigem(): AtividadePratica[] {
+    const ordemOrigem: Record<OrigemAtividade, number> = { PROFESSOR: 0, AUTOESTUDO: 1 };
+    return this.listarAtividades().sort(
+      (a, b) =>
+        ordemOrigem[a.getOrigem()] - ordemOrigem[b.getOrigem()] ||
+        a.getDataLimite().getTime() - b.getDataLimite().getTime()
     );
   }
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AtividadePratica } from "../src/domain/AtividadePratica";
+import { ItemAcademico } from "../src/domain/ItemAcademico";
 import type { ItemChecklist, OrigemAtividade } from "../src/domain/types";
 
 // Relógio fixo dos testes: 10/12/2026 às 12:00:00.000 (horário local)
@@ -279,6 +280,31 @@ describe("AtividadePratica - casos de erro", () => {
     expect(() => criarAtividade({ titulo: "   " })).toThrow(Error);
     expect(() => criarAtividade({ workspaceId: "" })).toThrow(Error);
     expect(() => criarAtividade({ workspaceId: "   " })).toThrow(Error);
+  });
+
+  it("aceita descrição vazia ou só com espaços, guardando texto vazio", () => {
+    expect(criarAtividade({ descricao: "" }).getDescricao()).toBe("");
+    expect(criarAtividade({ descricao: "   " }).getDescricao()).toBe("");
+  });
+
+  it("aceita descrição no tamanho máximo e rejeita acima dele", () => {
+    const maximo = ItemAcademico.TAMANHO_MAXIMO_DESCRICAO;
+
+    expect(criarAtividade({ descricao: "a".repeat(maximo) }).getDescricao()).toHaveLength(maximo);
+    expect(criarAtividade({ descricao: ` ${"a".repeat(maximo)} ` }).getDescricao()).toHaveLength(maximo);
+    expect(() => criarAtividade({ descricao: "a".repeat(maximo + 1) })).toThrow(
+      `no máximo ${maximo} caracteres`
+    );
+  });
+
+  it("rejeita descrição que não é texto (ex.: ausente em dados salvos)", () => {
+    expect(
+      () =>
+        new AtividadePratica(
+          "atv-x", "Título", undefined as unknown as string, CODIGO, emMs(AGORA, MS_DIA),
+          "PROFESSOR", [], undefined, false, undefined, CRIACAO
+        )
+    ).toThrow("deve ser um texto");
   });
 
   it("rejeita dataCriacao, dataLimite ou dataConclusao inválidas", () => {
