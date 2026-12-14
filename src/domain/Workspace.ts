@@ -191,8 +191,12 @@ export class Workspace {
     );
   }
 
+  /**
+   * Itens ativos em ordem cronológica de cadastro. Os arquivados ficam de fora,
+   * como em listarItensAtivos(), porque a tela os mostra em seção própria.
+   */
   public ordenarPorDataCadastro(): ItemAcademico[] {
-    return [...this.itens].sort(
+    return this.listarItensAtivos().sort(
       (a, b) => a.getDataCriacao().getTime() - b.getDataCriacao().getTime()
     );
   }
