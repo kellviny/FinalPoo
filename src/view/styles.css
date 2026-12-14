@@ -278,7 +278,8 @@ body {
   color: var(--text-muted);
   flex: 1 1 200px;
 }
-.controles-workspace select {
+.controles-workspace select,
+.controles-workspace input[type="search"] {
   padding: 0.5rem;
   border: 1px solid var(--border);
   border-radius: 6px;
