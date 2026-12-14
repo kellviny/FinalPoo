@@ -10,6 +10,9 @@ import type { ItemSerializado } from "./types";
  * Regra de Arquitetura: 100% isolada de elementos visuais (DOM/HTML/LocalStorage).
  */
 export abstract class ItemAcademico {
+  /** Limite do título; a tela usa o mesmo valor no maxLength dos campos. */
+  public static readonly TAMANHO_MAXIMO_TITULO = 120;
+
   /** Limite da descrição; a tela usa o mesmo valor no maxLength dos campos. */
   public static readonly TAMANHO_MAXIMO_DESCRICAO = 1000;
 
@@ -29,6 +32,7 @@ export abstract class ItemAcademico {
     // Validar textos obrigatórios e garantir que a data de criação seja válida
     this.validarTextoObrigatorio(id, "ID do item");
     this.validarTextoObrigatorio(titulo, "Título");
+    this.validarTamanhoTitulo(titulo);
     this.validarTextoObrigatorio(workspaceId, "ID do Workspace");
     this.validarDescricao(descricao);
     this.validarDataValida(dataCriacao, "Data de Criação");
@@ -46,6 +50,17 @@ export abstract class ItemAcademico {
   protected validarTextoObrigatorio(valor: string, nomeCampo: string): void {
     if (!valor || valor.trim().length === 0) {
       throw new Error(`O campo '${nomeCampo}' é obrigatório e não pode ser vazio.`);
+    }
+  }
+
+  /**
+   * O título é obrigatório (validado à parte); aqui só se garante o tamanho máximo.
+   */
+  protected validarTamanhoTitulo(titulo: string): void {
+    if (titulo.trim().length > ItemAcademico.TAMANHO_MAXIMO_TITULO) {
+      throw new Error(
+        `O campo 'Título' aceita no máximo ${ItemAcademico.TAMANHO_MAXIMO_TITULO} caracteres.`
+      );
     }
   }
 

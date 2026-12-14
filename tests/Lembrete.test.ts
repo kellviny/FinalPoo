@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { Lembrete } from "../src/domain/Lembrete";
 
+describe("Lembrete — título", () => {
+  it("rejeita título acima do limite e aceita no limite exato", () => {
+    expect(
+      () => new Lembrete("lem-1", "x".repeat(121), "", "ADS0304", "Aviso")
+    ).toThrow("Título' aceita no máximo 120 caracteres");
+    expect(new Lembrete("lem-2", "x".repeat(120), "", "ADS0304", "Aviso").getTitulo()).toHaveLength(120);
+  });
+});
+
 describe("Lembrete — descrição", () => {
   it("aceita lembrete sem descrição e rejeita descrição acima do limite", () => {
     const semDescricao = new Lembrete("lem-1", "Trazer notebook", "", "ADS0304", "Material");

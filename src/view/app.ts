@@ -735,6 +735,10 @@ function configurarFormulario(): void {
     const campo = document.getElementById(id) as HTMLTextAreaElement | null;
     if (campo) campo.maxLength = ItemAcademico.TAMANHO_MAXIMO_DESCRICAO;
   }
+  for (const id of ["campo-titulo", "campo-lembrete-titulo"]) {
+    const campo = document.getElementById(id) as HTMLInputElement | null;
+    if (campo) campo.maxLength = ItemAcademico.TAMANHO_MAXIMO_TITULO;
+  }
   document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
   document.getElementById("form-lembrete")?.addEventListener("submit", tratarEnvioLembrete);
