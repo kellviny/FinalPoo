@@ -134,7 +134,7 @@ export class Workspace {
 
   /**
    * Devolve só as atividades (AtividadePratica e TrabalhoEmGrupo), sem lembretes.
-   * A conversão usa comoAtividade() em vez de instanceof (livro, seção 8.14).
+   * A conversão usa comoAtividade() em vez de instanceof, como pede o enunciado.
    */
   public listarAtividades(): AtividadePratica[] {
     const atividades: AtividadePratica[] = [];
