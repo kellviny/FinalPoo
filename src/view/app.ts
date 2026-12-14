@@ -241,8 +241,10 @@ function abrirWorkspace(workspace: Workspace): void {
   mostrarErroAcao("");
   const filtroEl = document.getElementById("filtro-workspace") as HTMLSelectElement | null;
   const ordenacaoEl = document.getElementById("ordenacao-workspace") as HTMLSelectElement | null;
+  const buscaEl = document.getElementById("busca-workspace") as HTMLInputElement | null;
   if (filtroEl) filtroEl.value = "todos";
   if (ordenacaoEl) ordenacaoEl.value = "padrao";
+  if (buscaEl) buscaEl.value = "";
   renderizarItensDoWorkspace(workspace);
   mostrarTela("workspace");
 }
@@ -499,7 +501,9 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   if (itens.length === 0) {
     const vazio = document.createElement("p");
     vazio.className = "vazio";
-    vazio.textContent = "Nenhum item para este filtro.";
+    vazio.textContent = valorDe("busca-workspace")
+      ? "Nenhum item encontrado nesta disciplina."
+      : "Nenhum item para este filtro.";
     itensContainerEl.appendChild(vazio);
   } else {
     for (const item of itens) {
@@ -511,6 +515,10 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
 }
 
 function obterItensFiltradosOuOrdenados(workspace: Workspace): ItemAcademico[] {
+  // Busca, filtro e ordenação não se combinam: escolher um limpa os outros
+  const termo = valorDe("busca-workspace");
+  if (termo) return workspace.buscarPorTexto(termo);
+
   const ordenacao = (valorDe("ordenacao-workspace") || "padrao") as OrdenacaoWorkspace;
   if (ordenacao === "prazo") return workspace.ordenarAtividadesPorPrazo();
   if (ordenacao === "cadastro") return workspace.ordenarPorDataCadastro();
@@ -528,14 +536,23 @@ function obterItensFiltradosOuOrdenados(workspace: Workspace): ItemAcademico[] {
 function configurarFiltrosWorkspace(): void {
   const filtroEl = document.getElementById("filtro-workspace") as HTMLSelectElement | null;
   const ordenacaoEl = document.getElementById("ordenacao-workspace") as HTMLSelectElement | null;
+  const buscaEl = document.getElementById("busca-workspace") as HTMLInputElement | null;
 
   filtroEl?.addEventListener("change", () => {
     if (ordenacaoEl) ordenacaoEl.value = "padrao";
+    if (buscaEl) buscaEl.value = "";
     if (workspaceSelecionado) renderizarItensDoWorkspace(workspaceSelecionado);
   });
 
   ordenacaoEl?.addEventListener("change", () => {
     if (filtroEl) filtroEl.value = "todos";
+    if (buscaEl) buscaEl.value = "";
+    if (workspaceSelecionado) renderizarItensDoWorkspace(workspaceSelecionado);
+  });
+
+  buscaEl?.addEventListener("input", () => {
+    if (filtroEl) filtroEl.value = "todos";
+    if (ordenacaoEl) ordenacaoEl.value = "padrao";
     if (workspaceSelecionado) renderizarItensDoWorkspace(workspaceSelecionado);
   });
 }
