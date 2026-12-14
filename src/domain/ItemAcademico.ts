@@ -95,6 +95,10 @@ export abstract class ItemAcademico {
     return undefined;
   }
 
+  /**
+   * Devolve este item como TrabalhoEmGrupo, ou undefined quando ele não é um trabalho em grupo.
+   * Mesma ideia de comoAtividade(): TrabalhoEmGrupo sobrescreve e devolve a si mesmo.
+   */
   public comoTrabalhoEmGrupo(): TrabalhoEmGrupo | undefined {
     return undefined;
   }
