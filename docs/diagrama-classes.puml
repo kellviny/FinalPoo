@@ -79,8 +79,12 @@ abstract class ItemAcademico <<classe base>> #FFF3CD {
   + {abstract} obterCategoria(): string
   + {abstract} estaPendente(): boolean
   + {abstract} contaComoAtividade(): boolean
+  + {abstract} paraSerializado(): ItemSerializado
   + {abstract} obterExibicaoFormatada(): string
   .. Concretos ..
+  + comoAtividade(): AtividadePratica | undefined
+  + comoLembrete(): Lembrete | undefined
+  + comoTrabalhoEmGrupo(): TrabalhoEmGrupo | undefined
   + estaArquivado(): boolean
   + obterResumoBasico(): string
   + getId(): string
@@ -99,12 +103,15 @@ class AtividadePratica #E3F2FD {
   - linkEntrega?: string
   .. Construtor ..
   + AtividadePratica(id: string, titulo: string, descricao: string,\n    workspaceId: string, dataLimite: Date, origem?: OrigemAtividade,\n    checklist?: ItemChecklist[], linkEntrega?: string, concluida?: boolean,\n    dataConclusao?: Date, dataCriacao?: Date)
-  .. Implementa os abstratos ..
+  .. Implementa os abstratos e ganchos ..
+  + comoAtividade(): AtividadePratica
+  + paraSerializado(): ItemSerializado
   + obterCategoria(): string
   + estaPendente(): boolean
   + contaComoAtividade(): boolean
   + obterExibicaoFormatada(): string
   .. Comportamento ..
+  + setDataLimite(novaDataLimite: Date): void
   + marcarComoConcluida(): void
   + verificarSeAtrasada(): boolean
   + calcularDiasRestantes(): number
@@ -127,6 +134,8 @@ class TrabalhoEmGrupo #E3F2FD {
   .. Construtor ..
   + TrabalhoEmGrupo(id: string, titulo: string, descricao: string,\n    workspaceId: string, dataLimite: Date, colegasDeEquipe: string[],\n    papelDoAluno: string, etapas?: EtapaTrabalho[], origem?: OrigemAtividade,\n    checklist?: ItemChecklist[], linkEntrega?: string, concluida?: boolean,\n    dataConclusao?: Date, dataCriacao?: Date)
   .. Sobrescreve ..
+  + comoTrabalhoEmGrupo(): TrabalhoEmGrupo
+  + paraSerializado(): ItemSerializado
   + obterCategoria(): string
   + obterExibicaoFormatada(): string
   + marcarComoConcluida(): void
@@ -150,7 +159,9 @@ class Lembrete #E3F2FD {
   - arquivado: boolean
   .. Construtor ..
   + Lembrete(id: string, titulo: string, descricao: string,\n    workspaceId: string, etiqueta: string, fixado?: boolean,\n    dataAviso?: Date, arquivado?: boolean, dataCriacao?: Date)
-  .. Implementa os abstratos ..
+  .. Implementa os abstratos e ganchos ..
+  + comoLembrete(): Lembrete
+  + paraSerializado(): ItemSerializado
   + obterCategoria(): string
   + estaPendente(): boolean
   + contaComoAtividade(): boolean
@@ -179,6 +190,7 @@ class Workspace #E8F5E9 {
   .. Construtor ..
   + Workspace(codigo: string, nome: string, professor: string,\n    salaOuLink?: string, horario?: string)
   .. Gerência dos itens ..
+  + paraSerializado(): WorkspaceSerializado
   + adicionarItem(item: ItemAcademico): void
   + buscarItemPorId(id: string): ItemAcademico | undefined
   + removerItem(id: string): boolean
@@ -209,6 +221,7 @@ class Workspace #E8F5E9 {
 class PainelEstudante #E8F5E9 {
   - workspaces: Workspace[] {readOnly}
   .. Gerência dos workspaces ..
+  + paraSerializado(): DadosIniciais
   + adicionarWorkspace(workspace: Workspace): void
   + buscarWorkspacePorCodigo(\n    codigo: string): Workspace | undefined
   + listarWorkspaces(): ReadonlyArray<Workspace>
@@ -261,7 +274,7 @@ note as ConceitosPOO
   **Conceitos de POO aplicados**
 
   **Abstração:** ItemAcademico define o que todo
-  item tem e declara 3 métodos abstratos.
+  item tem e declara métodos abstratos.
 
   **Herança:** AtividadePratica e Lembrete estendem
   ItemAcademico. TrabalhoEmGrupo estende AtividadePratica

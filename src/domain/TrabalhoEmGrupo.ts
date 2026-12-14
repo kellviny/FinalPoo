@@ -54,6 +54,10 @@ export class TrabalhoEmGrupo extends AtividadePratica {
     }
   }
 
+  public override comoTrabalhoEmGrupo(): TrabalhoEmGrupo {
+    return this;
+  }
+
   public override obterCategoria(): string {
     // Retornar categoria textual específica da subclasse
     return "Trabalho em Grupo";
