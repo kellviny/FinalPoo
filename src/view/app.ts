@@ -306,8 +306,7 @@ function executarAcaoItem(workspace: Workspace, acao: () => void): void {
     renderizarItensDoWorkspace(workspace);
     renderizarPainelGeral();
   } catch (erro) {
-    const { message } = erro as { message?: string };
-    mostrarErroAcao(message ?? "Não foi possível executar a ação.");
+    mostrarErroAcao((erro as Error).message);
   }
 }
 
@@ -668,8 +667,7 @@ function tratarEnvioFormulario(evento: Event): void {
 
     ws.adicionarItem(atividade);
   } catch (erro) {
-    const { message } = erro as { message?: string };
-    mostrarErro(message ?? "Não foi possível cadastrar a atividade.");
+    mostrarErro((erro as Error).message);
     return;
   }
 
@@ -717,8 +715,7 @@ function tratarEnvioLembrete(evento: Event): void {
 
     ws.adicionarItem(lembrete);
   } catch (erro) {
-    const { message } = erro as { message?: string };
-    mostrarErro(message ?? "Não foi possível cadastrar o lembrete.", "form-lembrete-erro");
+    mostrarErro((erro as Error).message, "form-lembrete-erro");
     return;
   }
 
