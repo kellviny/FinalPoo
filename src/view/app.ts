@@ -654,6 +654,11 @@ function tratarEnvioLembrete(evento: Event): void {
 }
 
 function configurarFormulario(): void {
+  // O limite vem do domínio; o maxLength só evita digitar além dele
+  for (const id of ["campo-descricao", "campo-lembrete-descricao"]) {
+    const campo = document.getElementById(id) as HTMLTextAreaElement | null;
+    if (campo) campo.maxLength = ItemAcademico.TAMANHO_MAXIMO_DESCRICAO;
+  }
   document.getElementById("form-atividade")?.addEventListener("submit", tratarEnvioFormulario);
   document.getElementById("campo-grupo")?.addEventListener("change", alternarCamposGrupo);
   document.getElementById("form-lembrete")?.addEventListener("submit", tratarEnvioLembrete);

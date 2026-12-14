@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { Lembrete } from "../src/domain/Lembrete";
 
+describe("Lembrete — descrição", () => {
+  it("aceita lembrete sem descrição e rejeita descrição acima do limite", () => {
+    const semDescricao = new Lembrete("lem-1", "Trazer notebook", "", "ADS0304", "Material");
+
+    expect(semDescricao.getDescricao()).toBe("");
+    expect(
+      () => new Lembrete("lem-2", "Aviso", "x".repeat(1001), "ADS0304", "Material")
+    ).toThrow("no máximo 1000 caracteres");
+  });
+});
+
 describe("Lembrete — validação e cópia defensiva de dataAviso", () => {
   it("lança erro ao instanciar com dataAviso inválida", () => {
     expect(
