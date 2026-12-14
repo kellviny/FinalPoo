@@ -19,6 +19,8 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  /* Palavra longa sem espaços quebra dentro do cartão em vez de estourar o layout */
+  overflow-wrap: anywhere;
 }
 
 .container {

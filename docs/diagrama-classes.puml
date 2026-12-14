@@ -72,10 +72,12 @@ abstract class ItemAcademico <<classe base>> #FFF3CD {
   # descricao: string
   # dataCriacao: Date {readOnly}
   # workspaceId: string {readOnly}
+  + {static} TAMANHO_MAXIMO_TITULO: number = 120 {readOnly}
   + {static} TAMANHO_MAXIMO_DESCRICAO: number = 1000 {readOnly}
   .. Construtor e validação ..
   + ItemAcademico(id: string, titulo: string, descricao: string,\n    workspaceId: string, dataCriacao?: Date)
   # validarTextoObrigatorio(valor: string, nomeCampo: string): void
+  # validarTamanhoTitulo(titulo: string): void
   # validarDescricao(descricao: string): void
   .. Abstratos: cada subclasse implementa ..
   + {abstract} obterCategoria(): string

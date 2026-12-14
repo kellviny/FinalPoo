@@ -80,6 +80,7 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 - **Quando um `Lembrete` está pendente:** só quando tem data de aviso futura e não está arquivado; sem isso, lembrete não é obrigação de entrega.
 - **Lembretes não entram nas métricas:** total de atividades, taxa de conclusão e contadores usam `contaComoAtividade()`, que é `false` no `Lembrete`.
 - **Listas de pendentes, concluídos e em atraso só têm atividades:** um lembrete com aviso futuro segue pendente pelo `Lembrete.estaPendente()`, mas não entra nessas listas, para a tela bater com os contadores do painel.
+- **Título com limite de tamanho:** além de obrigatório, o título aceita no máximo `ItemAcademico.TAMANHO_MAXIMO_TITULO` (120) caracteres. A tela usa o mesmo valor no `maxLength` e o CSS quebra palavras longas para não estourar o cartão.
 - **Descrição opcional, mas validada:** o título é obrigatório; a descrição pode ficar vazia (um lembrete rápido pode não ter texto), mas precisa ser texto e ter no máximo `ItemAcademico.TAMANHO_MAXIMO_DESCRICAO` (1000) caracteres.
 - **Ordenar por origem:** `ordenarAtividadesPorOrigem()` põe as demandas do professor antes das metas de autoestudo e ordena cada grupo por prazo. Os filtros por origem continuam disponíveis para ver um grupo só.
 - **Semana e mês nos contadores:** "Concluídas na semana" conta os últimos 7 dias; "Concluídas no mês" conta o mês do calendário atual (do dia 1º até agora), por `contarConcluidasNoMesAtual()`.

@@ -282,6 +282,16 @@ describe("AtividadePratica - casos de erro", () => {
     expect(() => criarAtividade({ workspaceId: "   " })).toThrow(Error);
   });
 
+  it("aceita título no tamanho máximo e rejeita acima dele", () => {
+    const maximo = ItemAcademico.TAMANHO_MAXIMO_TITULO;
+
+    expect(criarAtividade({ titulo: "t".repeat(maximo) }).getTitulo()).toHaveLength(maximo);
+    expect(criarAtividade({ titulo: ` ${"t".repeat(maximo)} ` }).getTitulo()).toHaveLength(maximo);
+    expect(() => criarAtividade({ titulo: "t".repeat(maximo + 1) })).toThrow(
+      `Título' aceita no máximo ${maximo} caracteres`
+    );
+  });
+
   it("aceita descrição vazia ou só com espaços, guardando texto vazio", () => {
     expect(criarAtividade({ descricao: "" }).getDescricao()).toBe("");
     expect(criarAtividade({ descricao: "   " }).getDescricao()).toBe("");
