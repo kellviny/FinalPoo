@@ -72,9 +72,11 @@ abstract class ItemAcademico <<classe base>> #FFF3CD {
   # descricao: string
   # dataCriacao: Date {readOnly}
   # workspaceId: string {readOnly}
+  + {static} TAMANHO_MAXIMO_DESCRICAO: number = 1000 {readOnly}
   .. Construtor e validação ..
   + ItemAcademico(id: string, titulo: string, descricao: string,\n    workspaceId: string, dataCriacao?: Date)
   # validarTextoObrigatorio(valor: string, nomeCampo: string): void
+  # validarDescricao(descricao: string): void
   .. Abstratos: cada subclasse implementa ..
   + {abstract} obterCategoria(): string
   + {abstract} estaPendente(): boolean
@@ -206,6 +208,7 @@ class Workspace #E8F5E9 {
   + buscarPorTexto(termo: string): ItemAcademico[]
   + ordenarAtividadesPorPrazo(): AtividadePratica[]
   + ordenarPorDataCadastro(): ItemAcademico[]
+  + ordenarAtividadesPorOrigem(): AtividadePratica[]
   + filtrarAtividadesPorOrigem(\n    origem: OrigemAtividade): AtividadePratica[]
   + obterTotalAtividades(): number
   + contarAtividadesPendentes(): number
@@ -235,6 +238,7 @@ class PainelEstudante #E8F5E9 {
   + contarAtividadesConcluidas(): number
   + contarAtividadesEmAtraso(): number
   + contarConcluidasNosUltimosDias(dias: number): number
+  + contarConcluidasNoMesAtual(): number
   - listarAtividades(): AtividadePratica[]
 }
 

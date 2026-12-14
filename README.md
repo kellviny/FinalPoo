@@ -80,6 +80,10 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 - **Quando um `Lembrete` está pendente:** só quando tem data de aviso futura e não está arquivado; sem isso, lembrete não é obrigação de entrega.
 - **Lembretes não entram nas métricas:** total de atividades, taxa de conclusão e contadores usam `contaComoAtividade()`, que é `false` no `Lembrete`.
 - **Listas de pendentes, concluídos e em atraso só têm atividades:** um lembrete com aviso futuro segue pendente pelo `Lembrete.estaPendente()`, mas não entra nessas listas, para a tela bater com os contadores do painel.
+- **Descrição opcional, mas validada:** o título é obrigatório; a descrição pode ficar vazia (um lembrete rápido pode não ter texto), mas precisa ser texto e ter no máximo `ItemAcademico.TAMANHO_MAXIMO_DESCRICAO` (1000) caracteres.
+- **Ordenar por origem:** `ordenarAtividadesPorOrigem()` põe as demandas do professor antes das metas de autoestudo e ordena cada grupo por prazo. Os filtros por origem continuam disponíveis para ver um grupo só.
+- **Semana e mês nos contadores:** "Concluídas na semana" conta os últimos 7 dias; "Concluídas no mês" conta o mês do calendário atual (do dia 1º até agora), por `contarConcluidasNoMesAtual()`.
+- **Busca sem arquivados:** `buscarPorTexto()` (na disciplina e no painel global) procura só nos itens ativos, com o mesmo critério de `listarItensAtivos()`.
 - **Sem `instanceof` por tipo:** a coleção polimórfica é percorrida por métodos da hierarquia (`estaPendente()`, `obterExibicaoFormatada()`, `estaArquivado()`, `comoAtividade()`).
 
 ---
