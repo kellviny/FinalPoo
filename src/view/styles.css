@@ -264,6 +264,30 @@ body {
   border-radius: 8px;
 }
 
+/* Dados e métricas da disciplina, abaixo do título */
+.workspace-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.workspace-detalhes div {
+  display: flex;
+  gap: 0.35rem;
+}
+.workspace-detalhes dt {
+  font-weight: 600;
+}
+.workspace-detalhes dd {
+  margin: 0;
+}
+.workspace-metricas {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
 /* Controles de filtro e ordenação na tela da disciplina */
 .controles-workspace {
   display: flex;

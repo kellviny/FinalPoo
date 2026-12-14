@@ -82,7 +82,9 @@ function renderizarPendentesPorDisciplina(): void {
   for (const workspace of painel.listarWorkspaces()) {
     const linha = document.createElement("li");
     linha.className = "pendente-disciplina";
-    linha.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}: ${workspace.contarAtividadesPendentes()}`;
+    linha.textContent =
+      `${workspace.getCodigo()} — ${workspace.getNome()}: ${workspace.contarAtividadesPendentes()}` +
+      ` pendente(s) • ${workspace.calcularTaxaConclusao()}% concluído`;
     containerEl.appendChild(linha);
   }
 }
@@ -484,6 +486,61 @@ function renderizarItensArquivados(workspace: Workspace, itensContainerEl: HTMLE
   secaoEl.appendChild(lista);
 }
 
+function ehUrl(texto: string): boolean {
+  return /^https?:\/\//i.test(texto);
+}
+
+/**
+ * Mostra professor, sala/link e horário. Campos opcionais vazios não
+ * aparecem, para não deixar rótulos soltos na tela.
+ */
+function renderizarDetalhesWorkspace(workspace: Workspace): void {
+  const detalhesEl = document.getElementById("workspace-detalhes");
+  if (!detalhesEl) return;
+
+  detalhesEl.innerHTML = "";
+  const campos: Array<[string, string | undefined]> = [
+    ["Professor", workspace.getProfessor()],
+    ["Sala/Link", workspace.getSalaOuLink()],
+    ["Horário", workspace.getHorario()],
+  ];
+
+  for (const [rotulo, valor] of campos) {
+    if (!valor) continue;
+
+    const grupo = document.createElement("div");
+    const termo = document.createElement("dt");
+    termo.textContent = rotulo;
+    const definicao = document.createElement("dd");
+
+    if (ehUrl(valor)) {
+      const link = document.createElement("a");
+      link.href = valor;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = valor;
+      definicao.appendChild(link);
+    } else {
+      definicao.textContent = valor;
+    }
+
+    grupo.append(termo, definicao);
+    detalhesEl.appendChild(grupo);
+  }
+}
+
+/**
+ * Total e taxa vêm do domínio; lembretes não entram na conta.
+ */
+function renderizarMetricasWorkspace(workspace: Workspace): void {
+  const metricasEl = document.getElementById("workspace-metricas");
+  if (!metricasEl) return;
+
+  metricasEl.textContent =
+    `${workspace.obterTotalAtividades()} atividade(s) • ` +
+    `${workspace.calcularTaxaConclusao()}% concluído`;
+}
+
 function renderizarItensDoWorkspace(workspace: Workspace): void {
   workspaceSelecionado = workspace;
   const itensContainerEl = document.getElementById("itens-container");
@@ -491,6 +548,8 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
 
   const tituloEl = document.getElementById("workspace-titulo");
   if (tituloEl) tituloEl.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
+  renderizarDetalhesWorkspace(workspace);
+  renderizarMetricasWorkspace(workspace);
 
   obterOuCriarElementoAcoesErro(itensContainerEl);
   itensContainerEl.innerHTML = "";
