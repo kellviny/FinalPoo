@@ -374,6 +374,53 @@ describe("Workspace - ordenarAtividadesPorPrazo", () => {
   });
 });
 
+describe("Workspace - ordenarPorDataCadastro", () => {
+  const prazo = emMs(AGORA, 5 * MS_DIA);
+
+  it("ordena do cadastro mais antigo para o mais recente, incluindo lembretes", () => {
+    const lembreteAntigo = new Lembrete(
+      "l-antigo", "Lembrete antigo", "Descrição", CODIGO, "Prova",
+      false, undefined, false, emMs(CRIACAO, MS_DIA)
+    );
+    workspace.adicionarItem(criarAtividade("a-recente", prazo, { dataCriacao: emMs(CRIACAO, 3 * MS_DIA) }));
+    workspace.adicionarItem(criarAtividade("a-meio", prazo, { dataCriacao: emMs(CRIACAO, 2 * MS_DIA) }));
+    workspace.adicionarItem(lembreteAntigo);
+
+    const ordem = workspace.ordenarPorDataCadastro().map((item) => item.getId());
+
+    expect(ordem).toEqual(["l-antigo", "a-meio", "a-recente"]);
+  });
+
+  it("não inclui lembretes arquivados, que a tela mostra à parte", () => {
+    workspace.adicionarItem(criarAtividade("a1", prazo));
+    workspace.adicionarItem(criarLembrete("l-ativo"));
+    workspace.adicionarItem(criarLembrete("l-arquivado", { arquivado: true }));
+
+    const ordenados = workspace.ordenarPorDataCadastro();
+
+    expect(ids(ordenados)).toEqual(["a1", "l-ativo"]);
+    expect(ids(workspace.listarItensArquivados())).toEqual(["l-arquivado"]);
+  });
+
+  it("volta a incluir o lembrete depois de desarquivado", () => {
+    const lembrete = criarLembrete("l1", { arquivado: true });
+    workspace.adicionarItem(lembrete);
+    expect(workspace.ordenarPorDataCadastro()).toEqual([]);
+
+    lembrete.desarquivar();
+
+    expect(ids(workspace.ordenarPorDataCadastro())).toEqual(["l1"]);
+  });
+
+  it("devolve uma cópia: alterar o resultado não muda a coleção do workspace", () => {
+    workspace.adicionarItem(criarAtividade("a1", prazo));
+
+    workspace.ordenarPorDataCadastro().pop();
+
+    expect(workspace.listarItens()).toHaveLength(1);
+  });
+});
+
 describe("Workspace - filtrarAtividadesPorOrigem", () => {
   it("separa atividades do professor das de autoestudo, sem lembretes", () => {
     workspace.adicionarItem(criarAtividade("prof", emMs(AGORA, MS_DIA)));
