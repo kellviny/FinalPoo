@@ -18,7 +18,7 @@ import { carregarPainelSalvo, criarPainelAPartirDeDados, salvarPainel } from "./
  */
 type Tela = "painel" | "workspace";
 type FiltroWorkspace = "todos" | "pendentes" | "concluidas" | "fixados";
-type OrdenacaoWorkspace = "padrao" | "prazo" | "cadastro" | OrigemAtividade;
+type OrdenacaoWorkspace = "padrao" | "prazo" | "cadastro" | "origem" | OrigemAtividade;
 
 const painel = iniciarPainel();
 let workspaceSelecionado: Workspace | undefined;
@@ -514,6 +514,7 @@ function obterItensFiltradosOuOrdenados(workspace: Workspace): ItemAcademico[] {
   const ordenacao = (valorDe("ordenacao-workspace") || "padrao") as OrdenacaoWorkspace;
   if (ordenacao === "prazo") return workspace.ordenarAtividadesPorPrazo();
   if (ordenacao === "cadastro") return workspace.ordenarPorDataCadastro();
+  if (ordenacao === "origem") return workspace.ordenarAtividadesPorOrigem();
   if (ordenacao === "PROFESSOR" || ordenacao === "AUTOESTUDO") {
     return workspace.filtrarAtividadesPorOrigem(ordenacao);
   }

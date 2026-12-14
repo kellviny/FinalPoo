@@ -478,6 +478,28 @@ describe("Workspace - ordenarPorDataCadastro", () => {
   });
 });
 
+describe("Workspace - ordenarAtividadesPorOrigem", () => {
+  it("põe as do professor antes das de autoestudo, cada grupo por prazo, sem lembretes", () => {
+    workspace.adicionarItem(criarAtividade("auto-perto", emMs(AGORA, MS_DIA), { origem: "AUTOESTUDO" }));
+    workspace.adicionarItem(criarAtividade("prof-longe", emMs(AGORA, 5 * MS_DIA)));
+    workspace.adicionarItem(criarLembrete("l1"));
+    workspace.adicionarItem(criarAtividade("auto-longe", emMs(AGORA, 4 * MS_DIA), { origem: "AUTOESTUDO" }));
+    workspace.adicionarItem(criarTrabalho("prof-perto", emMs(AGORA, 2 * MS_DIA)));
+
+    const ordem = workspace.ordenarAtividadesPorOrigem().map((atividade) => atividade.getId());
+
+    expect(ordem).toEqual(["prof-perto", "prof-longe", "auto-perto", "auto-longe"]);
+  });
+
+  it("devolve uma cópia: alterar o resultado não muda a coleção do workspace", () => {
+    workspace.adicionarItem(criarAtividade("a1", emMs(AGORA, MS_DIA)));
+
+    workspace.ordenarAtividadesPorOrigem().pop();
+
+    expect(workspace.listarItens()).toHaveLength(1);
+  });
+});
+
 describe("Workspace - filtrarAtividadesPorOrigem", () => {
   it("separa atividades do professor das de autoestudo, sem lembretes", () => {
     workspace.adicionarItem(criarAtividade("prof", emMs(AGORA, MS_DIA)));

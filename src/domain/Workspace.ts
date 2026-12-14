@@ -205,6 +205,20 @@ export class Workspace {
   }
 
   /**
+   * Critério "Por Origem" do 3.3: demandas do professor primeiro, depois as
+   * metas de autoestudo; dentro de cada grupo, do prazo mais próximo ao mais
+   * distante. Lembretes ficam de fora porque não têm origem.
+   */
+  public ordenarAtividadesPorOrigem(): AtividadePratica[] {
+    const ordemOrigem: Record<OrigemAtividade, number> = { PROFESSOR: 0, AUTOESTUDO: 1 };
+    return this.listarAtividades().sort(
+      (a, b) =>
+        ordemOrigem[a.getOrigem()] - ordemOrigem[b.getOrigem()] ||
+        a.getDataLimite().getTime() - b.getDataLimite().getTime()
+    );
+  }
+
+  /**
    * Separa as demandas do professor das metas de autoestudo do aluno.
    */
   public filtrarAtividadesPorOrigem(origem: OrigemAtividade): AtividadePratica[] {
