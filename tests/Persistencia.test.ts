@@ -21,7 +21,7 @@ function criarPainelCompleto(): PainelEstudante {
   ws.adicionarItem(
     new AtividadePratica(
       "a1", "Lista de exercícios", "Capítulo 4", "POO", PRAZO, "AUTOESTUDO",
-      [{ descricao: "Ler enunciado", feito: true }], "https://exemplo.com", true,
+      [{ descricao: "Ler enunciado", feita: true }], "https://exemplo.com", true,
       new Date(2026, 11, 5), CRIACAO
     )
   );
