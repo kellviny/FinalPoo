@@ -97,6 +97,25 @@
             <p id="form-erro" class="erro" role="alert"></p>
             <button type="submit">Cadastrar</button>
           </form>
+          <div class="controles-workspace">
+            <label>Filtrar
+              <select id="filtro-workspace">
+                <option value="todos">Todos</option>
+                <option value="pendentes">Pendentes</option>
+                <option value="concluidas">Concluídas</option>
+                <option value="fixados">Lembretes fixados</option>
+              </select>
+            </label>
+            <label>Ordenar / Origem
+              <select id="ordenacao-workspace">
+                <option value="padrao">Padrão</option>
+                <option value="prazo">Prazo mais próximo</option>
+                <option value="cadastro">Data de cadastro</option>
+                <option value="PROFESSOR">Origem: Professor</option>
+                <option value="AUTOESTUDO">Origem: Autoestudo</option>
+              </select>
+            </label>
+          </div>
           <div id="itens-container" class="items-list"></div>
         </div>
       </section>
