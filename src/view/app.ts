@@ -17,6 +17,8 @@ import { carregarPainelSalvo, criarPainelAPartirDeDados, salvarPainel } from "./
  * objetos puros da Camada de Domínio e atualizar o DOM.
  */
 type Tela = "painel" | "workspace";
+type FiltroWorkspace = "todos" | "pendentes" | "concluidas" | "fixados";
+type OrdenacaoWorkspace = "padrao" | "prazo" | "cadastro" | OrigemAtividade;
 
 const painel = iniciarPainel();
 let workspaceSelecionado: Workspace | undefined;
@@ -236,6 +238,10 @@ function configurarBusca(): void {
 }
 
 function abrirWorkspace(workspace: Workspace): void {
+  const filtroEl = document.getElementById("filtro-workspace") as HTMLSelectElement | null;
+  const ordenacaoEl = document.getElementById("ordenacao-workspace") as HTMLSelectElement | null;
+  if (filtroEl) filtroEl.value = "todos";
+  if (ordenacaoEl) ordenacaoEl.value = "padrao";
   renderizarItensDoWorkspace(workspace);
   mostrarTela("workspace");
 }
@@ -277,12 +283,12 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
   if (tituloEl) tituloEl.textContent = `${workspace.getCodigo()} — ${workspace.getNome()}`;
 
   itensContainerEl.innerHTML = "";
-  const itens = workspace.listarItensAtivos();
+  const itens = obterItensFiltradosOuOrdenados(workspace);
 
   if (itens.length === 0) {
     const vazio = document.createElement("p");
     vazio.className = "vazio";
-    vazio.textContent = "Nenhum item cadastrado.";
+    vazio.textContent = "Nenhum item para este filtro.";
     itensContainerEl.appendChild(vazio);
     return;
   }
@@ -294,6 +300,36 @@ function renderizarItensDoWorkspace(workspace: Workspace): void {
     div.textContent = item.obterExibicaoFormatada();
     itensContainerEl.appendChild(div);
   }
+}
+
+function obterItensFiltradosOuOrdenados(workspace: Workspace): ItemAcademico[] {
+  const ordenacao = (valorDe("ordenacao-workspace") || "padrao") as OrdenacaoWorkspace;
+  if (ordenacao === "prazo") return workspace.ordenarAtividadesPorPrazo();
+  if (ordenacao === "cadastro") return workspace.ordenarPorDataCadastro();
+  if (ordenacao === "PROFESSOR" || ordenacao === "AUTOESTUDO") {
+    return workspace.filtrarAtividadesPorOrigem(ordenacao);
+  }
+
+  const filtro = (valorDe("filtro-workspace") || "todos") as FiltroWorkspace;
+  if (filtro === "pendentes") return workspace.listarItensPendentes();
+  if (filtro === "concluidas") return workspace.listarItensConcluidos();
+  if (filtro === "fixados") return workspace.listarLembretesFixados();
+  return workspace.listarItensAtivos();
+}
+
+function configurarFiltrosWorkspace(): void {
+  const filtroEl = document.getElementById("filtro-workspace") as HTMLSelectElement | null;
+  const ordenacaoEl = document.getElementById("ordenacao-workspace") as HTMLSelectElement | null;
+
+  filtroEl?.addEventListener("change", () => {
+    if (ordenacaoEl) ordenacaoEl.value = "padrao";
+    if (workspaceSelecionado) renderizarItensDoWorkspace(workspaceSelecionado);
+  });
+
+  ordenacaoEl?.addEventListener("change", () => {
+    if (filtroEl) filtroEl.value = "todos";
+    if (workspaceSelecionado) renderizarItensDoWorkspace(workspaceSelecionado);
+  });
 }
 
 function valorDe(id: string): string {
@@ -426,4 +462,5 @@ renderizarPainelGeral();
 configurarFormulario();
 configurarNavegacao();
 configurarBusca();
+configurarFiltrosWorkspace();
 mostrarTela("painel");
