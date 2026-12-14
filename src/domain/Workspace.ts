@@ -210,12 +210,12 @@ export class Workspace {
    * distante. Lembretes ficam de fora porque não têm origem.
    */
   public ordenarAtividadesPorOrigem(): AtividadePratica[] {
-    const ordemOrigem: Record<OrigemAtividade, number> = { PROFESSOR: 0, AUTOESTUDO: 1 };
-    return this.listarAtividades().sort(
-      (a, b) =>
-        ordemOrigem[a.getOrigem()] - ordemOrigem[b.getOrigem()] ||
-        a.getDataLimite().getTime() - b.getDataLimite().getTime()
-    );
+    return this.listarAtividades().sort((a, b) => {
+      if (a.getOrigem() !== b.getOrigem()) {
+        return a.getOrigem() === "PROFESSOR" ? -1 : 1;
+      }
+      return a.getDataLimite().getTime() - b.getDataLimite().getTime();
+    });
   }
 
   /**
