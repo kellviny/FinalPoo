@@ -286,3 +286,87 @@ body {
   color: var(--text);
   background: var(--surface);
 }
+
+/* Ações, checklist e etapas nos cartões de itens */
+.item-card-titulo {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.btn-acao {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.btn-acao:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.btn-acao-primario {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-acao-primario:hover {
+  color: #fff;
+  opacity: 0.92;
+}
+.btn-acao-perigo {
+  color: #b00020;
+  border-color: #f3c2c9;
+}
+.btn-acao-perigo:hover {
+  border-color: #b00020;
+  color: #b00020;
+}
+.item-sublista {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.item-sublista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--bg);
+  border-radius: 4px;
+}
+.subitem-feito {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.form-etapa-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.form-etapa-inline input {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.85rem;
+  flex: 1 1 130px;
+}
+.secao-arquivados {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
