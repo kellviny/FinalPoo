@@ -25,9 +25,12 @@ export class Lembrete extends ItemAcademico {
   ) {
     super(id, titulo, descricao, workspaceId, dataCriacao);
     this.validarTextoObrigatorio(etiqueta, "Etiqueta");
+    if (dataAviso !== undefined) {
+      this.validarDataValida(dataAviso, "Data de Aviso");
+    }
     this.etiqueta = etiqueta.trim();
     this.fixado = fixado;
-    this.dataAviso = dataAviso;
+    this.dataAviso = dataAviso ? new Date(dataAviso.getTime()) : undefined;
     this.arquivado = arquivado;
   }
 
