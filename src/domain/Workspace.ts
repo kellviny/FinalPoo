@@ -168,14 +168,16 @@ export class Workspace {
 
   /**
    * Busca o termo no título e na descrição, sem diferenciar maiúsculas de
-   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens.
+   * minúsculas e ignorando espaços nas pontas. Termo vazio devolve todos os itens
+   * ativos. Arquivados ficam de fora, com o mesmo critério de listarItensAtivos().
    */
   public buscarPorTexto(termo: string): ItemAcademico[] {
+    const ativos = this.listarItensAtivos();
     const busca = termo.trim().toLowerCase();
     if (!busca) {
-      return [...this.itens];
+      return ativos;
     }
-    return this.itens.filter(
+    return ativos.filter(
       (item) =>
         item.getTitulo().toLowerCase().includes(busca) ||
         item.getDescricao().toLowerCase().includes(busca)

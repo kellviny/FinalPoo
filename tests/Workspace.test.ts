@@ -569,4 +569,23 @@ describe("Workspace - buscarPorTexto", () => {
 
     expect(workspace.buscarPorTexto("xyz")).toEqual([]);
   });
+
+  it("ignora lembretes arquivados, com ou sem termo", () => {
+    workspace.adicionarItem(criarLembrete("l-ativo"));
+    workspace.adicionarItem(criarLembrete("l-arquivado", { arquivado: true }));
+
+    expect(ids(workspace.buscarPorTexto("lembrete"))).toEqual(["l-ativo"]);
+    expect(ids(workspace.buscarPorTexto("l-arquivado"))).toEqual([]);
+    expect(ids(workspace.buscarPorTexto(""))).toEqual(["l-ativo"]);
+  });
+
+  it("volta a encontrar o lembrete depois de desarquivado", () => {
+    const lembrete = criarLembrete("l1", { arquivado: true });
+    workspace.adicionarItem(lembrete);
+    expect(workspace.buscarPorTexto("lembrete")).toEqual([]);
+
+    lembrete.desarquivar();
+
+    expect(ids(workspace.buscarPorTexto("lembrete"))).toEqual(["l1"]);
+  });
 });
