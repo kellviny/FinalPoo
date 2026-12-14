@@ -235,6 +235,7 @@ function configurarBusca(): void {
 }
 
 function abrirWorkspace(workspace: Workspace): void {
+  mostrarErroAcao("");
   renderizarItensDoWorkspace(workspace);
   mostrarTela("workspace");
 }
@@ -339,6 +340,27 @@ function criarCartaoItemWorkspace(item: ItemAcademico, workspace: Workspace): HT
       });
       div.appendChild(listaChecklist);
     }
+
+    if (atividade.estaPendente()) {
+      const formChecklist = document.createElement("form");
+      formChecklist.className = "form-etapa-inline";
+
+      const inputPasso = document.createElement("input");
+      inputPasso.type = "text";
+      inputPasso.placeholder = "Novo passo do checklist";
+
+      const btnAddPasso = document.createElement("button");
+      btnAddPasso.type = "submit";
+      btnAddPasso.className = "btn-acao";
+      btnAddPasso.textContent = "Adicionar passo";
+
+      formChecklist.append(inputPasso, btnAddPasso);
+      formChecklist.addEventListener("submit", (e) => {
+        e.preventDefault();
+        executarAcaoItem(workspace, () => atividade.adicionarItemChecklist(inputPasso.value));
+      });
+      div.appendChild(formChecklist);
+    }
   }
 
   const trabalho = item.comoTrabalhoEmGrupo();
@@ -420,9 +442,10 @@ function criarCartaoItemWorkspace(item: ItemAcademico, workspace: Workspace): HT
   }
 
   acoes.appendChild(
-    criarBotaoAcao("Remover", "btn-acao-perigo", () =>
-      executarAcaoItem(workspace, () => workspace.removerItem(item.getId()))
-    )
+    criarBotaoAcao("Remover", "btn-acao-perigo", () => {
+      if (!confirm("Deseja remover este item?")) return;
+      executarAcaoItem(workspace, () => workspace.removerItem(item.getId()));
+    })
   );
 
   div.appendChild(acoes);
