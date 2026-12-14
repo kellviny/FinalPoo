@@ -69,7 +69,7 @@ function renderizarContadores(): void {
     criarContador("Concluídas", painel.contarAtividadesConcluidas(), "concluida"),
     criarContador("Em atraso", painel.contarAtividadesEmAtraso(), "atraso"),
     criarContador("Concluídas na semana", painel.contarConcluidasNosUltimosDias(7), "concluida"),
-    criarContador("Concluídas no mês", painel.contarConcluidasNosUltimosDias(30), "concluida")
+    criarContador("Concluídas no mês", painel.contarConcluidasNoMesAtual(), "concluida")
   );
 }
 

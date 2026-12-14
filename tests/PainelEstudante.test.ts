@@ -114,3 +114,29 @@ describe("PainelEstudante - concluídas nos últimos dias", () => {
     expect(painel.contarConcluidasNosUltimosDias(7)).toBe(0);
   });
 });
+
+describe("PainelEstudante - concluídas no mês atual", () => {
+  it("conta do dia 1º do mês até agora, de todos os workspaces", () => {
+    poo.adicionarItem(criarConcluida("hoje", "POO", AGORA));
+    poo.adicionarItem(criarConcluida("primeiro-dia", "POO", new Date(2026, 11, 1, 0, 0, 0, 0)));
+    bd.adicionarItem(criarConcluida("mes-passado", "BD", new Date(2026, 10, 30, 23, 59, 59, 999)));
+    bd.adicionarItem(criarConcluida("mes-passado-recente", "BD", emDias(-15)));
+
+    expect(painel.contarConcluidasNoMesAtual()).toBe(2);
+  });
+
+  it("zera na virada do mês, mesmo com conclusões de poucos dias atrás", () => {
+    poo.adicionarItem(criarConcluida("fim-dezembro", "POO", new Date(2026, 11, 31, 22, 0)));
+    vi.setSystemTime(new Date(2027, 0, 1, 9, 0));
+
+    expect(painel.contarConcluidasNoMesAtual()).toBe(0);
+    expect(painel.contarConcluidasNosUltimosDias(7)).toBe(1);
+  });
+
+  it("ignora pendentes e lembretes", () => {
+    poo.adicionarItem(criarAtividade("pendente", "POO", emDias(2)));
+    poo.adicionarItem(criarLembrete("l1", "POO"));
+
+    expect(painel.contarConcluidasNoMesAtual()).toBe(0);
+  });
+});

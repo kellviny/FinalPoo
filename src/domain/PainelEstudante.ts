@@ -99,6 +99,24 @@ export class PainelEstudante {
     }).length;
   }
 
+  /**
+   * Atividades concluídas no mês do calendário atual (do dia 1º até agora).
+   * É o contador "Concluídas no mês"; a semana usa os últimos 7 dias.
+   */
+  public contarConcluidasNoMesAtual(): number {
+    const agora = new Date();
+    const inicioDoMes = new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+
+    return this.listarAtividades().filter((atividade) => {
+      const conclusao = atividade.getDataConclusao();
+      return (
+        conclusao !== undefined &&
+        conclusao.getTime() >= inicioDoMes &&
+        conclusao.getTime() <= agora.getTime()
+      );
+    }).length;
+  }
+
   private listarAtividades(): AtividadePratica[] {
     return this.workspaces.flatMap((ws) => ws.listarAtividades());
   }
