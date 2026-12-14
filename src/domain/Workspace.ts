@@ -120,8 +120,9 @@ export class Workspace {
   }
 
   public listarItensPendentes(): ItemAcademico[] {
-    // Polimorfismo: chama estaPendente() sem checagem manual de tipo
-    return this.itens.filter((item) => item.estaPendente());
+    // Só atividades entregáveis ainda pendentes (exclui Lembrete, mesmo com aviso futuro),
+    // com o mesmo critério de listarItensConcluidos() e dos contadores do painel
+    return this.itens.filter((item) => item.contaComoAtividade() && item.estaPendente());
   }
 
   public listarItensConcluidos(): ItemAcademico[] {

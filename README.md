@@ -79,6 +79,7 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 - **`TrabalhoEmGrupo` herda de `AtividadePratica`:** o enunciado diz que ele herda os atributos e prazos de uma atividade, então prazo e conclusão não são duplicados.
 - **Quando um `Lembrete` está pendente:** só quando tem data de aviso futura e não está arquivado; sem isso, lembrete não é obrigação de entrega.
 - **Lembretes não entram nas métricas:** total de atividades, taxa de conclusão e contadores usam `contaComoAtividade()`, que é `false` no `Lembrete`.
+- **Listas de pendentes, concluídos e em atraso só têm atividades:** um lembrete com aviso futuro segue pendente pelo `Lembrete.estaPendente()`, mas não entra nessas listas, para a tela bater com os contadores do painel.
 - **Sem `instanceof` por tipo:** a coleção polimórfica é percorrida por métodos da hierarquia (`estaPendente()`, `obterExibicaoFormatada()`, `estaArquivado()`, `comoAtividade()`).
 
 ---
