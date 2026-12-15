@@ -351,6 +351,8 @@ function mostrarTela(tela: Tela, rolarTopo = true): void {
   telaAtual = tela;
   if (tela !== "disciplinas") {
     detalheMobileAberto = false;
+  } else if (!ehViewportMobile() && !itemSelecionadoId) {
+    renderizarTelaDisciplina();
   }
 
   for (const nome of ["inicio", "disciplinas", "mural"] as Tela[]) {
@@ -1495,17 +1497,49 @@ function renderizarMuralEBusca(): void {
 /* ==========================================================================
    MODAL DE CRIAÇÃO SOB DEMANDA (Atividade / Trabalho / Lembrete)
    ========================================================================== */
-function preencherSelectDisciplinas(selectId: string): void {
+function formularioTemRascunho(tipo: TipoCriacao): boolean {
+  if (tipo === "atividade") {
+    const grupoMarcado =
+      (document.getElementById("campo-grupo") as HTMLInputElement | null)?.checked ?? false;
+    return Boolean(
+      valorDe("campo-titulo") ||
+        valorDe("campo-descricao") ||
+        valorDe("campo-data-limite") ||
+        grupoMarcado ||
+        valorDe("campo-colegas") ||
+        valorDe("campo-papel")
+    );
+  }
+  const fixadoMarcado =
+    (document.getElementById("campo-lembrete-fixado") as HTMLInputElement | null)?.checked ?? false;
+  return Boolean(
+    valorDe("campo-lembrete-titulo") ||
+      valorDe("campo-lembrete-descricao") ||
+      valorDe("campo-lembrete-etiqueta") ||
+      valorDe("campo-lembrete-data-aviso") ||
+      fixadoMarcado
+  );
+}
+
+function preencherSelectDisciplinas(selectId: string, preservarSelecao = false): void {
   const select = document.getElementById(selectId) as HTMLSelectElement | null;
   if (!select) return;
+  const valorAnterior = select.value;
+  const workspaces = painel.listarWorkspaces();
   select.innerHTML = "";
-  for (const ws of painel.listarWorkspaces()) {
+  for (const ws of workspaces) {
     const opt = document.createElement("option");
     opt.value = ws.getCodigo();
     opt.textContent = `${ws.getCodigo()} — ${ws.getNome()}`;
     select.appendChild(opt);
   }
-  if (workspaceSelecionado) {
+  if (
+    preservarSelecao &&
+    valorAnterior &&
+    workspaces.some((ws) => ws.getCodigo() === valorAnterior)
+  ) {
+    select.value = valorAnterior;
+  } else if (workspaceSelecionado) {
     select.value = workspaceSelecionado.getCodigo();
   }
 }
@@ -1528,8 +1562,8 @@ function alternarTipoCriacao(tipo: TipoCriacao): void {
 
 function abrirModalCriacao(tipo: TipoCriacao): void {
   ultimoFocoAntesModal = document.activeElement as HTMLElement | null;
-  preencherSelectDisciplinas("campo-atividade-workspace");
-  preencherSelectDisciplinas("campo-lembrete-workspace");
+  preencherSelectDisciplinas("campo-atividade-workspace", formularioTemRascunho("atividade"));
+  preencherSelectDisciplinas("campo-lembrete-workspace", formularioTemRascunho("lembrete"));
   alternarTipoCriacao(tipo);
   mostrarErroFormulario("", "form-erro");
   mostrarErroFormulario("", "form-lembrete-erro");
@@ -1543,14 +1577,17 @@ function abrirModalCriacao(tipo: TipoCriacao): void {
   primeiroCampo?.focus();
 }
 
-function fecharModalCriacao(): void {
-  const modal = document.getElementById("modal-criar");
-  if (modal) modal.hidden = true;
+function limparFormulariosCriacao(): void {
   (document.getElementById("form-atividade") as HTMLFormElement | null)?.reset();
   (document.getElementById("form-lembrete") as HTMLFormElement | null)?.reset();
   alternarCamposGrupo();
   mostrarErroFormulario("", "form-erro");
   mostrarErroFormulario("", "form-lembrete-erro");
+}
+
+function fecharModalCriacao(): void {
+  const modal = document.getElementById("modal-criar");
+  if (modal) modal.hidden = true;
   ultimoFocoAntesModal?.focus();
 }
 
@@ -1617,6 +1654,7 @@ function tratarEnvioAtividade(evento: Event): void {
     return;
   }
 
+  limparFormulariosCriacao();
   fecharModalCriacao();
   salvarPainel(painel);
   abrirWorkspace(ws, { itemId: novoItem.getId(), filtro: "todos" });
@@ -1659,6 +1697,7 @@ function tratarEnvioLembrete(evento: Event): void {
     return;
   }
 
+  limparFormulariosCriacao();
   fecharModalCriacao();
   salvarPainel(painel);
   abrirWorkspace(ws, { itemId: novoLembrete.getId(), filtro: "todos" });
@@ -1831,10 +1870,14 @@ function configurarEventos(): void {
   // Voltar do detalhe no mobile
   document.getElementById("btn-voltar-lista")?.addEventListener("click", voltarParaListaMobile);
 
-  // Reajuste responsivo limpo ao redimensionar
+  // Reajuste responsivo limpo somente ao cruzar o breakpoint mobile/desktop
+  let eraMobile = ehViewportMobile();
   window.addEventListener("resize", () => {
+    const ehMobile = ehViewportMobile();
+    if (ehMobile === eraMobile) return;
+    eraMobile = ehMobile;
     atualizarEstadoDetalheMobile();
-    if (!ehViewportMobile() && telaAtual === "disciplinas") {
+    if (!ehMobile && telaAtual === "disciplinas") {
       renderizarTelaDisciplina();
     }
   });
