@@ -80,40 +80,40 @@
         {
           "id": "bd-01",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Script de Stored Procedures e Triggers em PostgreSQL",
-          "descricao": "Criar triggers de auditoria para controle de estoque e testar transações concorrentes.",
+          "titulo": "Modelagem Entidade-Relacionamento e Script SQL de Criação",
+          "descricao": "Modelar o banco de uma loja (clientes, produtos, pedidos) em MER e criar as tabelas com chaves primárias e estrangeiras.",
           "dataCriacao": "2026-11-20T19:00:00-03:00",
           "workspaceId": "ADS0302",
           "dataLimite": "2026-12-03T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Criar tabelas de log", "feita": true },
-            { "descricao": "Implementar função trigger em PL/pgSQL", "feita": false }
+            { "descricao": "Desenhar o diagrama entidade-relacionamento", "feita": true },
+            { "descricao": "Escrever o script CREATE TABLE com chaves e restrições", "feita": false }
           ]
         },
         {
           "id": "bd-02",
           "tipo": "TRABALHO_GRUPO",
-          "titulo": "Otimização de Consultas e Índices",
-          "descricao": "Analisar plano de execução (EXPLAIN ANALYZE) em base com 500 mil registros.",
+          "titulo": "Consultas SQL com Junções e Agregações",
+          "descricao": "Elaborar consultas com JOIN, GROUP BY e HAVING sobre a base da loja e explicar o resultado de cada uma.",
           "dataCriacao": "2026-11-25T19:00:00-03:00",
           "workspaceId": "ADS0302",
           "dataLimite": "2026-12-12T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "colegasDeEquipe": ["Kellviny", "Lucas", "Beatriz"],
-          "papelDoAluno": "Criação dos índices compostos e medição de tempo",
+          "papelDoAluno": "Escrita das consultas com JOIN e agregação",
           "etapas": [
-            { "titulo": "Importar dataset de testes", "responsavel": "Lucas", "entregue": true },
-            { "titulo": "Criar índices B-Tree e medir ganho", "responsavel": "Kellviny", "entregue": false }
+            { "titulo": "Popular as tabelas com dados de teste", "responsavel": "Lucas", "entregue": true },
+            { "titulo": "Escrever e validar as consultas com JOIN e GROUP BY", "responsavel": "Kellviny", "entregue": false }
           ]
         },
         {
           "id": "bd-03",
           "tipo": "LEMBRETE",
-          "titulo": "Instalar pgAdmin 4 e Docker antes da aula prática",
-          "descricao": "Levar notebook configurado com container PostgreSQL 16 ativo.",
+          "titulo": "Instalar PostgreSQL e pgAdmin 4 antes da aula prática",
+          "descricao": "Levar notebook com o PostgreSQL instalado e um banco de teste criado.",
           "dataCriacao": "2026-11-18T08:00:00-03:00",
           "workspaceId": "ADS0302",
           "fixado": true,
