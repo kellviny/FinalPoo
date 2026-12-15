@@ -1,9 +1,8 @@
 # Dependências
 node_modules/
 
-# Build de produção e cache do bundler
+# Build de produção
 dist/
-.parcel-cache/
 
 # Arquivos de ambiente e logs
 .env
