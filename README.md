@@ -39,7 +39,8 @@ O `npm start` sobe o servidor de desenvolvimento (Vite) e abre a aplicação no 
 ```text
 FinalPoo/
 ├── docs/
-│   └── diagrama-classes.puml   # Diagrama de classes (PlantUML)
+│   ├── diagrama-classes.puml   # Diagrama de classes (PlantUML)
+│   └── diagrama-classes.png    # Imagem exportada do diagrama
 ├── src/
 │   ├── domain/                 # CAMADA DE DOMÍNIO: classes puras, sem DOM
 │   │   ├── types.ts            # Tipos auxiliares (OrigemAtividade, ItemChecklist, EtapaTrabalho)
@@ -71,6 +72,8 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 - `ItemAcademico` é abstrata; `AtividadePratica` e `Lembrete` a estendem, e `TrabalhoEmGrupo` estende `AtividadePratica`.
 - `Workspace` **compõe** seus itens (um item não existe fora da sua disciplina).
 - `PainelEstudante` **agrega** os workspaces (a disciplina existe por conta própria).
+
+![Diagrama de classes](docs/diagrama-classes.png)
 
 ---
 
