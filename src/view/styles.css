@@ -358,7 +358,9 @@ h4 {
 }
 
 .view-container {
+  width: 100%;
   max-width: 980px;
+  margin-inline: auto;
   padding: var(--space-8) var(--space-8) var(--space-8);
   display: flex;
   flex-direction: column;
@@ -950,7 +952,14 @@ h4 {
   border-radius: var(--radius-seg-outer); /* 14px = 10px interno + 4px padding */
   background: var(--md-sys-color-surface-container);
   max-width: 100%;
+  flex-shrink: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.m3-segmented::-webkit-scrollbar {
+  display: none;
 }
 
 .m3-seg-btn {
@@ -1359,13 +1368,19 @@ h4 {
    ESTADOS VAZIOS & ERROS INLINE (Usability Hygiene)
    ========================================================================== */
 .empty-state {
+  width: 100%;
   padding: var(--space-6) var(--space-4);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   color: var(--md-sys-color-on-surface-variant);
+}
+
+.mural-grid > .empty-state {
+  grid-column: 1 / -1;
 }
 
 .empty-state-title {
@@ -1450,6 +1465,20 @@ h4 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.modal-panel > .m3-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.modal-panel > .m3-segmented .m3-seg-btn {
+  width: 100%;
+  text-align: center;
 }
 
 .modal-title {
