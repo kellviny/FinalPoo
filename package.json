@@ -4,9 +4,9 @@
   "description": "Sistema de Organização de Atividades e Lembretes Acadêmicos (AcademiaFlow) - POO com TypeScript",
   "type": "module",
   "scripts": {
-    "start": "vite --open",
-    "dev": "vite",
-    "build": "tsc && vite build",
+    "start": "parcel index.html --open",
+    "dev": "parcel index.html",
+    "build": "tsc --noEmit && parcel build index.html",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
@@ -17,7 +17,10 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "typescript": "^5.6.3",
-    "vite": "^5.4.10"
+    "parcel": "^2.16.4",
+    "typescript": "^5.6.3"
+  },
+  "overrides": {
+    "@lezer/lr": "1.4.2"
   }
 }
