@@ -605,26 +605,11 @@ h4 {
   flex-direction: column;
   gap: 6px;
   text-align: left;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.kpi-tile:hover {
-  background: var(--md-sys-color-surface-high);
-}
-
-.kpi-tile:active {
-  transform: scale(0.98);
 }
 
 .kpi-tile-accent {
   background: var(--md-sys-color-tertiary-container);
   color: var(--md-sys-color-on-tertiary-container);
-}
-
-.kpi-tile-accent:hover {
-  opacity: 0.94;
 }
 
 .kpi-label {
@@ -1555,6 +1540,15 @@ h4 {
 
 .toast.saindo {
   animation: toast-out var(--dur-exit) var(--ease-in) forwards;
+}
+
+.toast-erro {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+  border: 1px solid var(--md-sys-color-error);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  max-width: min(440px, calc(100vw - 32px));
 }
 
 .toast-undo-btn {

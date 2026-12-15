@@ -152,15 +152,17 @@ function iniciarTema(): void {
 function sincronizarUrl(): void {
   const params = new URLSearchParams();
   if (telaAtual !== "inicio") params.set("tela", telaAtual);
-  if (workspaceSelecionado && telaAtual === "disciplinas") {
-    params.set("disciplina", workspaceSelecionado.getCodigo());
+  if (telaAtual === "disciplinas") {
+    if (workspaceSelecionado) {
+      params.set("disciplina", workspaceSelecionado.getCodigo());
+    }
+    if (itemSelecionadoId) {
+      params.set("item", itemSelecionadoId);
+    }
+    if (filtroAtual !== "todos") params.set("filtro", filtroAtual);
+    if (ordenacaoAtual !== "padrao") params.set("ordem", ordenacaoAtual);
+    if (buscaWorkspaceAtual) params.set("busca", buscaWorkspaceAtual);
   }
-  if (itemSelecionadoId && telaAtual === "disciplinas") {
-    params.set("item", itemSelecionadoId);
-  }
-  if (filtroAtual !== "todos") params.set("filtro", filtroAtual);
-  if (ordenacaoAtual !== "padrao") params.set("ordem", ordenacaoAtual);
-  if (buscaWorkspaceAtual) params.set("busca", buscaWorkspaceAtual);
 
   const qs = params.toString();
   const novaUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -209,9 +211,13 @@ function restaurarEstadoDaUrl(): void {
 }
 
 /* ==========================================================================
-   TOAST COM UNDO ASSIMÉTRICO (ações reversíveis vs confirmação destrutiva)
+   TOAST COM UNDO ASSIMÉTRICO E ALERTA DE ERRO GLOBAL
    ========================================================================== */
-function exibirToast(mensagem: string, aoDesfazer?: () => void): void {
+function exibirToast(
+  mensagem: string,
+  aoDesfazer?: () => void,
+  tipo: "padrao" | "erro" = "padrao"
+): void {
   const slot = document.getElementById("toast-slot");
   if (!slot) return;
 
@@ -221,7 +227,10 @@ function exibirToast(mensagem: string, aoDesfazer?: () => void): void {
   slot.innerHTML = "";
 
   const toast = document.createElement("div");
-  toast.className = "toast";
+  toast.className = tipo === "erro" ? "toast toast-erro" : "toast";
+  if (tipo === "erro") {
+    toast.setAttribute("role", "alert");
+  }
 
   const texto = document.createElement("span");
   texto.textContent = mensagem;
@@ -242,7 +251,7 @@ function exibirToast(mensagem: string, aoDesfazer?: () => void): void {
 
   slot.appendChild(toast);
 
-  const duracao = aoDesfazer ? 6000 : 3800;
+  const duracao = tipo === "erro" ? 5200 : aoDesfazer ? 6000 : 3800;
   timerToast = window.setTimeout(() => {
     toast.classList.add("saindo");
     window.setTimeout(() => {
@@ -349,7 +358,7 @@ function mostrarTela(tela: Tela, rolarTopo = true): void {
     if (secaoEl) secaoEl.hidden = nome !== tela;
   }
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-tela]")) {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".nav-dest, .mobile-nav-btn")) {
     const destino = btn.dataset.tela as Tela | undefined;
     if (destino === tela) {
       btn.setAttribute("aria-current", "page");
@@ -380,15 +389,9 @@ function abrirWorkspace(
   workspaceSelecionado = workspace;
   mostrarErroAcao("");
 
-  if (opcoes?.filtro !== undefined) {
-    filtroAtual = opcoes.filtro;
-    ordenacaoAtual = "padrao";
-    buscaWorkspaceAtual = "";
-  } else if (!opcoes?.itemId) {
-    filtroAtual = "todos";
-    ordenacaoAtual = "padrao";
-    buscaWorkspaceAtual = "";
-  }
+  filtroAtual = opcoes?.filtro ?? "todos";
+  ordenacaoAtual = "padrao";
+  buscaWorkspaceAtual = "";
 
   itemSelecionadoId = opcoes?.itemId;
   detalheMobileAberto = Boolean(opcoes?.abrirDetalheNoMobile && opcoes?.itemId && ehViewportMobile());
@@ -401,6 +404,8 @@ function abrirWorkspace(
 function selecionarItemNoWorkspace(item: ItemAcademico): void {
   const ws = painel.buscarWorkspacePorCodigo(item.getWorkspaceId());
   if (!ws) return;
+
+  mostrarErroAcao("");
 
   if (ehViewportMobile()) {
     scrollAntesDoDetalhe = window.scrollY;
@@ -633,12 +638,10 @@ function criarLinhaItem(
 function criarTileContador(
   rotulo: string,
   valor: number,
-  estilo: "padrao" | "alerta" | "destaque",
-  aoClicar: () => void
-): HTMLButtonElement {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = estilo === "destaque" ? "kpi-tile kpi-tile-accent" : "kpi-tile";
+  estilo: "padrao" | "alerta" | "destaque"
+): HTMLElement {
+  const tile = document.createElement("div");
+  tile.className = estilo === "destaque" ? "kpi-tile kpi-tile-accent" : "kpi-tile";
 
   const lbl = document.createElement("span");
   lbl.className = "kpi-label";
@@ -648,9 +651,8 @@ function criarTileContador(
   num.className = estilo === "alerta" && valor > 0 ? "kpi-value kpi-value-danger" : "kpi-value";
   num.textContent = String(valor);
 
-  btn.append(lbl, num);
-  btn.addEventListener("click", aoClicar);
-  return btn;
+  tile.append(lbl, num);
+  return tile;
 }
 
 function renderizarPainelGeral(): void {
@@ -658,25 +660,14 @@ function renderizarPainelGeral(): void {
   if (dataEl) dataEl.textContent = formatarDataCabecalho(new Date());
 
   const contadoresEl = document.getElementById("painel-contadores");
-  const primeiroWs = workspaceSelecionado ?? painel.listarWorkspaces()[0];
   if (contadoresEl) {
     contadoresEl.innerHTML = "";
     contadoresEl.append(
-      criarTileContador("Pendentes", painel.contarAtividadesPendentes(), "padrao", () => {
-        if (primeiroWs) abrirWorkspace(primeiroWs, { filtro: "pendentes" });
-      }),
-      criarTileContador("Em atraso", painel.contarAtividadesEmAtraso(), "alerta", () => {
-        if (primeiroWs) abrirWorkspace(primeiroWs, { filtro: "pendentes" });
-      }),
-      criarTileContador("Concluídas", painel.contarAtividadesConcluidas(), "destaque", () => {
-        if (primeiroWs) abrirWorkspace(primeiroWs, { filtro: "concluidas" });
-      }),
-      criarTileContador("Na semana", painel.contarConcluidasNosUltimosDias(7), "padrao", () => {
-        if (primeiroWs) abrirWorkspace(primeiroWs, { filtro: "concluidas" });
-      }),
-      criarTileContador("No mês", painel.contarConcluidasNoMesAtual(), "padrao", () => {
-        if (primeiroWs) abrirWorkspace(primeiroWs, { filtro: "concluidas" });
-      })
+      criarTileContador("Pendentes", painel.contarAtividadesPendentes(), "padrao"),
+      criarTileContador("Em atraso", painel.contarAtividadesEmAtraso(), "alerta"),
+      criarTileContador("Concluídas", painel.contarAtividadesConcluidas(), "destaque"),
+      criarTileContador("Na semana", painel.contarConcluidasNosUltimosDias(7), "padrao"),
+      criarTileContador("No mês", painel.contarConcluidasNoMesAtual(), "padrao")
     );
   }
 
@@ -799,10 +790,15 @@ function renderizarPainelGeral(): void {
    DESTINO 2 — DISCIPLINAS (Master-Detail + Divulgação Progressiva)
    ========================================================================== */
 function mostrarErroAcao(mensagem: string): void {
-  const erroEl = document.getElementById("acoes-erro");
-  if (!erroEl) return;
-  erroEl.textContent = mensagem;
-  if (mensagem) dispararShake(erroEl);
+  for (const id of ["acoes-erro", "detalhe-acoes-erro"]) {
+    const erroEl = document.getElementById(id);
+    if (!erroEl) continue;
+    erroEl.textContent = mensagem;
+    if (mensagem) dispararShake(erroEl);
+  }
+  if (mensagem) {
+    exibirToast(mensagem, undefined, "erro");
+  }
 }
 
 function executarAcaoItem(
@@ -849,7 +845,9 @@ function sincronizarControlesWorkspaceNoDom(): void {
   if (ordemEl) ordemEl.value = ordenacaoAtual;
 
   const buscaEl = document.getElementById("busca-workspace") as HTMLInputElement | null;
-  if (buscaEl && buscaEl.value !== buscaWorkspaceAtual) buscaEl.value = buscaWorkspaceAtual;
+  if (buscaEl && buscaEl.value.trim() !== buscaWorkspaceAtual) {
+    buscaEl.value = buscaWorkspaceAtual;
+  }
 }
 
 function renderizarDetalhesCabecalhoWorkspace(workspace: Workspace): void {
@@ -1548,6 +1546,11 @@ function abrirModalCriacao(tipo: TipoCriacao): void {
 function fecharModalCriacao(): void {
   const modal = document.getElementById("modal-criar");
   if (modal) modal.hidden = true;
+  (document.getElementById("form-atividade") as HTMLFormElement | null)?.reset();
+  (document.getElementById("form-lembrete") as HTMLFormElement | null)?.reset();
+  alternarCamposGrupo();
+  mostrarErroFormulario("", "form-erro");
+  mostrarErroFormulario("", "form-lembrete-erro");
   ultimoFocoAntesModal?.focus();
 }
 
@@ -1575,7 +1578,6 @@ function alternarCamposGrupo(): void {
 
 function tratarEnvioAtividade(evento: Event): void {
   evento.preventDefault();
-  const form = evento.target as HTMLFormElement;
   const ws = painel.buscarWorkspacePorCodigo(valorDe("campo-atividade-workspace"));
   if (!ws) {
     mostrarErroFormulario("Selecione uma disciplina válida antes de salvar.", "form-erro");
@@ -1615,20 +1617,16 @@ function tratarEnvioAtividade(evento: Event): void {
     return;
   }
 
-  form.reset();
-  alternarCamposGrupo();
-  mostrarErroFormulario("", "form-erro");
   fecharModalCriacao();
   salvarPainel(painel);
-  workspaceSelecionado = ws;
-  itemSelecionadoId = novoItem.getId();
-  atualizarTudo();
+  abrirWorkspace(ws, { itemId: novoItem.getId(), filtro: "todos" });
+  renderizarPainelGeral();
+  renderizarMuralEBusca();
   exibirToast(`Atividade adicionada em ${ws.getCodigo()}.`);
 }
 
 function tratarEnvioLembrete(evento: Event): void {
   evento.preventDefault();
-  const form = evento.target as HTMLFormElement;
   const ws = painel.buscarWorkspacePorCodigo(valorDe("campo-lembrete-workspace"));
   if (!ws) {
     mostrarErroFormulario("Selecione uma disciplina válida antes de salvar.", "form-lembrete-erro");
@@ -1661,13 +1659,11 @@ function tratarEnvioLembrete(evento: Event): void {
     return;
   }
 
-  form.reset();
-  mostrarErroFormulario("", "form-lembrete-erro");
   fecharModalCriacao();
   salvarPainel(painel);
-  workspaceSelecionado = ws;
-  itemSelecionadoId = novoLembrete.getId();
-  atualizarTudo();
+  abrirWorkspace(ws, { itemId: novoLembrete.getId(), filtro: "todos" });
+  renderizarPainelGeral();
+  renderizarMuralEBusca();
   exibirToast(`Lembrete salvo em ${ws.getCodigo()}.`);
 }
 
