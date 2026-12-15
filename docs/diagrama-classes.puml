@@ -9,7 +9,7 @@
 '    3. Itens academicos      (ItemAcademico, AtividadePratica, TrabalhoEmGrupo, Lembrete)
 '    4. Agregados             (Workspace, PainelEstudante)
 '    5. Relacoes e posicionamento
-'    6. Conceitos de POO e legenda
+'    6. Legenda
 '
 '  Cores:  amarelo = classe base | azul = itens | verde = agregados | lilas = tipos
 ' =====================================================================
@@ -79,6 +79,7 @@ abstract class ItemAcademico <<classe base>> #FFF3CD {
   # validarTextoObrigatorio(valor: string, nomeCampo: string): void
   # validarTamanhoTitulo(titulo: string): void
   # validarDescricao(descricao: string): void
+  # validarDataValida(data: Date, nomeCampo: string): void
   .. Abstratos: cada subclasse implementa ..
   + {abstract} obterCategoria(): string
   + {abstract} estaPendente(): boolean
@@ -115,6 +116,7 @@ class AtividadePratica #E3F2FD {
   + contaComoAtividade(): boolean
   + obterExibicaoFormatada(): string
   .. Comportamento ..
+  - validarDataLimite(dataLimite: Date): void
   + setDataLimite(novaDataLimite: Date): void
   + marcarComoConcluida(): void
   + verificarSeAtrasada(): boolean
@@ -275,29 +277,7 @@ Workspace .[#888888].> Lembrete : retorna
 Workspace .[#888888].> AtividadePratica : retorna
 
 
-' ===== 6. CONCEITOS DE POO E LEGENDA =====
-note as ConceitosPOO
-  **Conceitos de POO aplicados**
-
-  **Abstração:** ItemAcademico define o que todo
-  item tem e declara métodos abstratos.
-
-  **Herança:** AtividadePratica e Lembrete estendem
-  ItemAcademico. TrabalhoEmGrupo estende AtividadePratica
-  e reaproveita prazo e conclusão.
-
-  **Polimorfismo:** a tela chama obterExibicaoFormatada()
-  sem saber o tipo do item. Cada subclasse responde
-  do seu jeito.
-
-  **Encapsulamento:** atributos privados ou protegidos.
-  Quem consulta recebe cópia somente leitura.
-
-  **Composição:** Workspace compõe os itens (todo item
-  exige um workspaceId). **Agregação:** o Painel reúne
-  workspaces que existem por conta própria.
-end note
-
+' ===== 6. LEGENDA =====
 legend bottom
   |= Cor |= Papel |= Símbolo |= Significado |
   | <back:#FFF3CD>      </back> | classe base abstrata | + # - | público, protegido, privado |
