@@ -53,6 +53,7 @@ FinalPoo/
 │   │   └── index.ts            # Exportações do domínio
 │   └── view/                   # CAMADA DE VISÃO: tela e eventos
 │       ├── app.ts              # Carrega os dados e chama o domínio
+│       ├── persistencia.ts     # Lê e grava no LocalStorage (converte dados ↔ objetos)
 │       └── styles.css
 ├── tests/                      # Testes unitários do domínio (Vitest)
 ├── dados-iniciais.json         # Cenário de demonstração (4 disciplinas de ADS)
@@ -62,6 +63,13 @@ FinalPoo/
 **Regras de ouro**
 1. **O Domínio não conhece a Visão:** nenhum arquivo de `src/domain/` usa `document`, `window`, `alert()` ou `localStorage`.
 2. **A Visão delega as regras ao Domínio:** a tela não decide atraso, ordenação nem filtro; ela chama os métodos do domínio e mostra o resultado.
+
+### Dados de demonstração e LocalStorage
+
+- Na **primeira abertura**, a tela carrega o `dados-iniciais.json` (4 disciplinas, com atividades, trabalhos em grupo e lembretes).
+- A partir daí, tudo o que o usuário cadastra ou altera é gravado no **LocalStorage** do navegador (chave `academiaflow:v1`) e recarregado nas próximas aberturas.
+- Para **voltar ao cenário original**, limpe o LocalStorage do site (DevTools → Application → Local Storage → Clear) e recarregue a página.
+- As datas do `dados-iniciais.json` foram ajustadas tomando **15/12/2026** como referência. Em outro dia, os prazos "dos próximos 7 dias" e os atrasos mudam de acordo com a data atual.
 
 ---
 
