@@ -72,8 +72,8 @@
     },
     {
       "codigo": "ADS0302",
-      "nome": "Banco de Dados II",
-      "professor": "Profa. Mariana Costa",
+      "nome": "Banco de Dados I",
+      "professor": "Prof. Wanderson de Vasconcelos",
       "salaOuLink": "Laboratório 01 - Bloco A",
       "horario": "Terça e Quinta, 19:00 - 20:40",
       "itens": [
@@ -123,8 +123,8 @@
     },
     {
       "codigo": "ADS0305",
-      "nome": "Engenharia de Software",
-      "professor": "Prof. Carlos Eduardo",
+      "nome": "Engenharia de Software I",
+      "professor": "Prof. Mayllon Veras",
       "salaOuLink": "Sala 12 - Bloco C",
       "horario": "Terça e Quinta, 20:50 - 22:30",
       "itens": [
@@ -175,45 +175,45 @@
     },
     {
       "codigo": "ADS0306",
-      "nome": "Redes de Computadores",
-      "professor": "Prof. Roberto Mendes",
-      "salaOuLink": "Laboratório de Redes - Bloco B",
+      "nome": "Estrutura de Dados I",
+      "professor": "Prof. Jonathas Jivago",
+      "salaOuLink": "Laboratório 02 - Bloco B",
       "horario": "Sexta-feira, 19:00 - 22:30",
       "itens": [
         {
           "id": "red-01",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Simulação de Sub-redes IPv4 no Cisco Packet Tracer",
-          "descricao": "Configurar roteamento estático e cálculo de máscara VLSM para 4 departamentos.",
+          "titulo": "Implementação de Lista Encadeada e Pilha em TypeScript",
+          "descricao": "Implementar inserção, remoção e busca em lista encadeada simples e uma pilha baseada nela.",
           "dataCriacao": "2026-11-18T19:00:00-03:00",
           "workspaceId": "ADS0306",
           "dataLimite": "2026-12-04T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Calcular tabela de sub-redes", "feita": true },
-            { "descricao": "Testar ping entre roteadores no Packet Tracer", "feita": false }
+            { "descricao": "Implementar a lista encadeada simples", "feita": true },
+            { "descricao": "Escrever testes para a pilha (push, pop, topo)", "feita": false }
           ]
         },
         {
           "id": "red-02",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Prática de Captura de Pacotes HTTP/DNS no Wireshark",
-          "descricao": "Capturar handshake TCP de 3 vias e consultas DNS em ambiente controlado.",
+          "titulo": "Análise de Complexidade de Algoritmos de Busca e Ordenação",
+          "descricao": "Comparar busca linear e binária, bubble sort e merge sort, medindo o tempo em vetores grandes.",
           "dataCriacao": "2026-11-30T19:00:00-03:00",
           "workspaceId": "ADS0306",
           "dataLimite": "2026-12-11T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Capturar pacotes SYN, SYN-ACK e ACK", "feita": false }
+            { "descricao": "Medir tempo de execução dos algoritmos com vetores de 10 mil itens", "feita": false }
           ]
         },
         {
           "id": "red-03",
           "tipo": "LEMBRETE",
-          "titulo": "Tabela de Portas TCP/UDP mais cobradas em prova",
-          "descricao": "Revisar portas 22 (SSH), 53 (DNS), 80 (HTTP), 443 (HTTPS) e 3306/5432.",
+          "titulo": "Notação Big-O mais cobrada em prova",
+          "descricao": "Revisar O(1), O(log n), O(n), O(n log n) e O(n²) com exemplos de cada estrutura.",
           "dataCriacao": "2026-11-25T11:00:00-03:00",
           "workspaceId": "ADS0306",
           "fixado": false,
