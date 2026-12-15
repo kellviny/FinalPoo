@@ -1,153 +1,522 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AcademiaFlow — Organização de Atividades e Lembretes</title>
-    <link rel="stylesheet" href="/src/view/styles.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF4229'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%230A0A0A'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/view/tokens.css" />
+    <link rel="stylesheet" href="./src/view/styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar-content">
-        <div>
-          <h1>AcademiaFlow</h1>
-          <p class="subtitle">Sistema de Organização de Atividades e Lembretes Acadêmicos (ADS)</p>
+    <div class="app-shell">
+      <!-- =================================================================
+           SIDEBAR DESKTOP (Navegação única: 3 destinos + atalho disciplinas)
+           ================================================================= -->
+      <aside class="app-sidebar" aria-label="Navegação lateral">
+        <div class="sidebar-section">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">AcademiaFlow</span>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="Destinos principais">
+            <button type="button" class="nav-dest" data-tela="inicio" aria-current="page">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20h14V9.5" />
+              </svg>
+              <span>Início</span>
+              <span id="nav-count-inicio" class="nav-dest-count">0</span>
+            </button>
+
+            <button type="button" class="nav-dest" data-tela="disciplinas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+                <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+              </svg>
+              <span>Disciplinas</span>
+            </button>
+
+            <button type="button" class="nav-dest" data-tela="mural">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h1V3H7v2h1a1 1 0 0 1 1 1z" />
+              </svg>
+              <span>Mural &amp; Busca</span>
+              <span id="nav-count-mural" class="nav-dest-count">0</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-disciplinas">
+            <p class="sidebar-label">Disciplinas</p>
+            <ul id="lista-workspaces" class="workspace-list">
+              <!-- Renderizado via TypeScript (src/view/app.ts) -->
+            </ul>
+          </div>
         </div>
-        <span class="badge-arquitetura">POO • Camada de Visão × Camada de Domínio</span>
-      </div>
-    </header>
 
-    <nav class="container navegacao" aria-label="Telas do sistema">
-      <button type="button" class="nav-item" id="nav-painel" data-tela="painel">Painel Geral</button>
-      <button type="button" class="nav-item" id="nav-workspace" data-tela="workspace">Disciplina</button>
-    </nav>
-
-    <main class="container main-grid">
-      <aside class="sidebar">
-        <h2>Workspaces (Disciplinas)</h2>
-        <ul id="lista-workspaces" class="workspace-list">
-          <!-- Renderizado via TypeScript (src/view/app.ts) -->
-        </ul>
+        <div class="sidebar-footer">
+          <button type="button" id="btn-tema-desktop" class="theme-toggle" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+            <span class="theme-toggle-label">Escuro</span>
+          </button>
+          <span class="sidebar-term">ADS · 2026.2</span>
+        </div>
       </aside>
 
-      <section class="content-area">
-        <div id="tela-painel" class="card">
-          <h2>Painel Geral do Estudante</h2>
-          <p class="subtitle">Visão consolidada de todas as disciplinas.</p>
-          <div id="painel-contadores" class="contadores"></div>
+      <!-- =================================================================
+           CABEÇALHO MOBILE (< 960px)
+           ================================================================= -->
+      <header class="mobile-header">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">AcademiaFlow</span>
+        </div>
+        <div class="mobile-header-actions">
+          <button type="button" id="btn-tema-mobile" class="icon-btn" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          </button>
+          <button type="button" id="btn-novo-mobile" class="btn btn-primary btn-sm btn-with-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Novo</span>
+          </button>
+        </div>
+      </header>
 
-          <section class="destaque">
-            <h3>Buscar em todas as disciplinas</h3>
-            <input type="search" id="campo-busca" class="campo-busca"
-                   placeholder="Palavra no título ou na descrição" />
-            <div id="painel-busca" class="items-list"></div>
-          </section>
+      <!-- =================================================================
+           CONTEÚDO PRINCIPAL (3 Destinos Limpos)
+           ================================================================= -->
+      <main class="app-main">
+        <!-- DESTINO 1: INÍCIO / PAINEL GERAL -->
+        <section id="tela-inicio" class="view-panel" aria-labelledby="titulo-inicio">
+          <div class="view-container">
+            <header class="page-header">
+              <div>
+                <p id="inicio-data-hoje" class="page-date"></p>
+                <h1 id="titulo-inicio" class="page-title">Painel Geral</h1>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-tonal" data-abrir-criacao="lembrete">
+                  + Novo lembrete
+                </button>
+                <button type="button" class="btn btn-primary btn-with-icon" data-abrir-criacao="atividade">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Nova atividade</span>
+                </button>
+              </div>
+            </header>
 
-          <section class="destaque">
-            <h3>Mural de lembretes fixados</h3>
-            <div id="painel-fixados" class="items-list"></div>
-          </section>
+            <div id="painel-contadores" class="kpi-grid" aria-label="Resumo de produtividade"></div>
 
-          <section class="destaque">
-            <h3>Pendentes por disciplina</h3>
-            <ul id="painel-pendentes-disciplina" class="lista-simples"></ul>
-          </section>
+            <!-- Exceções primeiro: Em atraso -->
+            <section id="bloco-atrasos" class="m3-group m3-group-error" aria-labelledby="titulo-atrasos">
+              <div class="m3-group-header">
+                <h2 id="titulo-atrasos" class="m3-group-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v5M12 16.5h.01" />
+                  </svg>
+                  <span id="titulo-atrasos-texto">Em atraso</span>
+                </h2>
+                <span class="m3-group-meta">Mais antigas primeiro</span>
+              </div>
+              <div id="painel-atrasos" class="m3-list-surface"></div>
+            </section>
 
-          <section class="destaque">
-            <h3>Em atraso</h3>
-            <div id="painel-atrasos" class="items-list"></div>
-          </section>
+            <!-- Próximos 7 dias -->
+            <section class="m3-group" aria-labelledby="titulo-prazos">
+              <div class="m3-group-header">
+                <h2 id="titulo-prazos" class="m3-group-title">Próximos prazos (7 dias)</h2>
+                <button type="button" class="btn btn-text" data-tela="disciplinas">
+                  Ver disciplinas →
+                </button>
+              </div>
+              <div id="painel-prazos" class="m3-list-surface"></div>
+            </section>
 
-          <section class="destaque">
-            <h3>Próximos prazos (7 dias)</h3>
-            <div id="painel-prazos" class="items-list"></div>
-          </section>
+            <!-- Mural de Lembretes Fixados (Seção 3.4 — visão compacta no Painel Geral) -->
+            <section class="m3-group" aria-labelledby="titulo-inicio-fixados">
+              <div class="m3-group-header">
+                <h2 id="titulo-inicio-fixados" class="m3-group-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 17v5" />
+                    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h1V3H7v2h1a1 1 0 0 1 1 1z" />
+                  </svg>
+                  <span id="titulo-inicio-fixados-texto">Lembretes fixados</span>
+                </h2>
+                <button type="button" class="btn btn-text" data-tela="mural">
+                  Abrir mural →
+                </button>
+              </div>
+              <div id="painel-inicio-fixados" class="m3-list-surface"></div>
+            </section>
+
+            <!-- Resumo por disciplina -->
+            <section class="m3-group" aria-labelledby="titulo-resumo-disciplinas">
+              <div class="m3-group-header">
+                <h2 id="titulo-resumo-disciplinas" class="m3-group-title">Andamento por disciplina</h2>
+                <span class="m3-group-meta">Taxa de conclusão</span>
+              </div>
+              <div id="painel-pendentes-disciplina" class="m3-list-surface"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- DESTINO 2: DISCIPLINAS (Master-Detail no PC / Pilha no Celular) -->
+        <section id="tela-disciplinas" class="view-panel" hidden aria-labelledby="workspace-titulo">
+          <div id="disciplinas-master-detail" class="master-detail">
+            <!-- Coluna Master (Nível 1: lista limpa) -->
+            <div class="master-col">
+              <div id="mobile-disc-strip" class="mobile-disc-strip" aria-label="Selecionar disciplina"></div>
+
+              <header class="workspace-header-block">
+                <div class="workspace-header-top">
+                  <div>
+                    <p id="workspace-codigo" class="workspace-code-eyebrow"></p>
+                    <h1 id="workspace-titulo" class="page-title">Disciplina</h1>
+                  </div>
+                  <div class="page-actions">
+                    <button type="button" class="btn btn-tonal btn-sm" data-abrir-criacao="lembrete">
+                      + Lembrete
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm btn-with-icon" data-abrir-criacao="atividade">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      <span>Nova atividade</span>
+                    </button>
+                  </div>
+                </div>
+
+                <dl id="workspace-detalhes" class="workspace-detalhes"></dl>
+                <div id="workspace-metricas" class="workspace-metricas-bar"></div>
+              </header>
+
+              <!-- Barra de filtros compacta (M3 Connected Button Group + Busca + Ordenação) -->
+              <div class="toolbar-workspace">
+                <div id="filtro-segmented" class="m3-segmented" role="tablist" aria-label="Filtrar itens da disciplina">
+                  <button type="button" role="tab" class="m3-seg-btn" data-filtro="todos" aria-selected="true">Todos</button>
+                  <button type="button" role="tab" class="m3-seg-btn" data-filtro="pendentes" aria-selected="false">Pendentes</button>
+                  <button type="button" role="tab" class="m3-seg-btn" data-filtro="concluidas" aria-selected="false">Concluídas</button>
+                  <button type="button" role="tab" class="m3-seg-btn" data-filtro="fixados" aria-selected="false">Fixados</button>
+                </div>
+
+                <div class="toolbar-inputs">
+                  <label for="busca-workspace" class="sr-only">Buscar na disciplina</label>
+                  <input
+                    type="search"
+                    id="busca-workspace"
+                    class="input-field toolbar-search"
+                    placeholder="Buscar nesta disciplina..."
+                  />
+
+                  <label for="ordenacao-workspace" class="sr-only">Ordenar ou filtrar por origem</label>
+                  <select id="ordenacao-workspace" class="select-field toolbar-select">
+                    <option value="padrao">Ordenação: Padrão</option>
+                    <option value="prazo">Prazo mais próximo</option>
+                    <option value="cadastro">Data de cadastro</option>
+                    <option value="origem">Origem (Professor primeiro)</option>
+                    <option value="PROFESSOR">Somente: Professor</option>
+                    <option value="AUTOESTUDO">Somente: Autoestudo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="filter-status-bar" class="filter-status-bar" hidden>
+                <span id="filter-status-text"></span>
+                <button type="button" id="btn-limpar-filtros" class="btn btn-text">Limpar filtros</button>
+              </div>
+
+              <p id="acoes-erro" class="erro-inline" role="alert"></p>
+
+              <!-- Lista Nível 1 -->
+              <div class="m3-group">
+                <div id="itens-container" class="m3-list-surface"></div>
+              </div>
+
+              <!-- Arquivados recolhidos sob demanda -->
+              <details id="arquivados-wrapper" class="arquivados-details" hidden>
+                <summary>
+                  <span id="arquivados-titulo">Lembretes arquivados</span>
+                  <svg class="arquivados-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <div id="arquivados-container" class="m3-list-surface"></div>
+              </details>
+            </div>
+
+            <!-- Coluna Detail (Nível 2: divulgação progressiva) -->
+            <aside id="disciplina-detalhe-col" class="detail-col" aria-label="Detalhes do item selecionado">
+              <button type="button" id="btn-voltar-lista" class="detail-back-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+                <span>Voltar para a disciplina</span>
+              </button>
+              <div id="detalhe-item-container"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- DESTINO 3: MURAL & BUSCA GLOBAL -->
+        <section id="tela-mural" class="view-panel" hidden aria-labelledby="titulo-mural">
+          <div class="view-container">
+            <header class="page-header">
+              <div>
+                <p class="page-date">Pesquisa em todas as disciplinas e avisos fixados</p>
+                <h1 id="titulo-mural" class="page-title">Mural &amp; Busca</h1>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-tertiary btn-with-icon" data-abrir-criacao="lembrete">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Novo lembrete</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="global-search-box">
+              <label for="campo-busca" class="field-label">Buscar em todas as disciplinas</label>
+              <div class="search-input-row">
+                <input
+                  type="search"
+                  id="campo-busca"
+                  class="input-field"
+                  placeholder="Digite uma palavra no título ou na descrição..."
+                />
+                <button type="button" id="btn-limpar-busca-global" class="btn btn-tonal btn-sm" hidden>
+                  Limpar
+                </button>
+              </div>
+            </div>
+
+            <section id="secao-resultados-busca" class="m3-group" hidden aria-labelledby="titulo-resultados-busca">
+              <div class="m3-group-header">
+                <h2 id="titulo-resultados-busca" class="m3-group-title">Resultados da busca</h2>
+                <span id="contador-busca-global" class="m3-group-meta tabular"></span>
+              </div>
+              <div id="painel-busca" class="m3-list-surface"></div>
+            </section>
+
+            <section class="m3-group" aria-labelledby="titulo-fixados">
+              <div class="m3-group-header">
+                <h2 id="titulo-fixados" class="m3-group-title">Lembretes fixados</h2>
+                <span id="contador-fixados" class="m3-group-meta tabular"></span>
+              </div>
+              <div id="painel-fixados" class="mural-grid"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- =================================================================
+           NAVEGAÇÃO INFERIOR MOBILE (3 destinos rotulados, >= 48px)
+           ================================================================= -->
+      <nav class="mobile-bottom-nav" aria-label="Navegação inferior">
+        <button type="button" class="mobile-nav-btn" data-tela="inicio" aria-current="page">
+          <span class="mobile-nav-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+          </span>
+          <span>Início</span>
+        </button>
+
+        <button type="button" class="mobile-nav-btn" data-tela="disciplinas">
+          <span class="mobile-nav-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z" />
+              <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+            </svg>
+          </span>
+          <span>Disciplinas</span>
+        </button>
+
+        <button type="button" class="mobile-nav-btn" data-tela="mural">
+          <span class="mobile-nav-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5" />
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 1 1-1h1V3H7v2h1a1 1 0 0 1 1 1z" />
+            </svg>
+          </span>
+          <span>Mural</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ===================================================================
+         MODAL / BOTTOM SHEET DE CRIAÇÃO SOB DEMANDA (Atividade ou Lembrete)
+         =================================================================== -->
+    <div id="modal-criar" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-criar-titulo">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="modal-criar-titulo" class="modal-title">Novo item</h2>
+          <button type="button" id="btn-fechar-modal-criar" class="icon-btn" aria-label="Fechar janela de cadastro">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
-        <div id="tela-workspace" class="card" hidden>
-          <h2 id="workspace-titulo">Disciplina</h2>
-          <dl id="workspace-detalhes" class="workspace-detalhes"></dl>
-          <p id="workspace-metricas" class="workspace-metricas"></p>
-          <form id="form-atividade" class="form-atividade">
-            <h3>Nova atividade</h3>
-            <label>Título
-              <input type="text" id="campo-titulo" required />
-            </label>
-            <label>Descrição
-              <textarea id="campo-descricao" rows="2"></textarea>
-            </label>
-            <label>Data limite
-              <input type="date" id="campo-data-limite" required />
-            </label>
-            <label>Origem
-              <select id="campo-origem">
+        <div class="m3-segmented" role="tablist" aria-label="Tipo de item a cadastrar">
+          <button type="button" role="tab" id="tab-criar-atividade" class="m3-seg-btn" data-tipo-criacao="atividade" aria-selected="true">
+            Atividade / Trabalho
+          </button>
+          <button type="button" role="tab" id="tab-criar-lembrete" class="m3-seg-btn" data-tipo-criacao="lembrete" aria-selected="false">
+            Lembrete
+          </button>
+        </div>
+
+        <!-- Formulário de Atividade / Trabalho em Grupo -->
+        <form id="form-atividade" class="form-stack" novalidate>
+          <div class="form-field">
+            <label for="campo-atividade-workspace" class="field-label">Disciplina</label>
+            <select id="campo-atividade-workspace" class="select-field"></select>
+          </div>
+
+          <div class="form-field">
+            <label for="campo-titulo" class="field-label">Título</label>
+            <input type="text" id="campo-titulo" class="input-field" required aria-describedby="form-erro" placeholder="Ex.: Lista prática de encapsulamento" />
+          </div>
+
+          <div class="form-field">
+            <label for="campo-descricao" class="field-label">Descrição (opcional)</label>
+            <textarea id="campo-descricao" class="textarea-field" rows="3" aria-describedby="form-erro" placeholder="Detalhes da entrega ou critérios do professor"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="campo-data-limite" class="field-label">Data limite</label>
+              <input type="date" id="campo-data-limite" class="input-field" required aria-describedby="form-erro" />
+            </div>
+
+            <div class="form-field">
+              <label for="campo-origem" class="field-label">Origem</label>
+              <select id="campo-origem" class="select-field">
                 <option value="PROFESSOR">Professor</option>
                 <option value="AUTOESTUDO">Autoestudo</option>
               </select>
-            </label>
-            <label class="checkbox">
-              <input type="checkbox" id="campo-grupo" /> Trabalho em grupo
-            </label>
-            <div id="campos-grupo" hidden>
-              <label>Colegas de equipe (separados por vírgula)
-                <input type="text" id="campo-colegas" />
-              </label>
-              <label>Seu papel no grupo
-                <input type="text" id="campo-papel" />
-              </label>
             </div>
-            <p id="form-erro" class="erro" role="alert"></p>
-            <button type="submit">Cadastrar</button>
-          </form>
-          <form id="form-lembrete" class="form-atividade">
-            <h3>Novo lembrete</h3>
-            <label>Título
-              <input type="text" id="campo-lembrete-titulo" />
-            </label>
-            <label>Descrição
-              <textarea id="campo-lembrete-descricao" rows="2"></textarea>
-            </label>
-            <label>Etiqueta
-              <input type="text" id="campo-lembrete-etiqueta" />
-            </label>
-            <label>Data do aviso (opcional)
-              <input type="date" id="campo-lembrete-data-aviso" />
-            </label>
-            <label class="checkbox">
-              <input type="checkbox" id="campo-lembrete-fixado" /> Fixar no topo
-            </label>
-            <p id="form-lembrete-erro" class="erro" role="alert"></p>
-            <button type="submit">Salvar lembrete</button>
-          </form>
-          <div class="controles-workspace">
-            <label>Buscar na disciplina
-              <input type="search" id="busca-workspace"
-                     placeholder="Palavra no título ou na descrição" />
-            </label>
-            <label>Filtrar
-              <select id="filtro-workspace">
-                <option value="todos">Todos</option>
-                <option value="pendentes">Pendentes</option>
-                <option value="concluidas">Concluídas</option>
-                <option value="fixados">Lembretes fixados</option>
-              </select>
-            </label>
-            <label>Ordenar / Origem
-              <select id="ordenacao-workspace">
-                <option value="padrao">Padrão</option>
-                <option value="prazo">Prazo mais próximo</option>
-                <option value="cadastro">Data de cadastro</option>
-                <option value="origem">Origem (Professor primeiro)</option>
-                <option value="PROFESSOR">Origem: Professor</option>
-                <option value="AUTOESTUDO">Origem: Autoestudo</option>
-              </select>
-            </label>
           </div>
-          <div id="itens-container" class="items-list"></div>
-        </div>
-      </section>
-    </main>
 
-    <script type="module" src="/src/view/app.ts"></script>
+          <label class="form-checkbox-label">
+            <input type="checkbox" id="campo-grupo" />
+            <span>É trabalho em grupo</span>
+          </label>
+
+          <div id="campos-grupo" class="campos-grupo-box" hidden>
+            <div class="form-field">
+              <label for="campo-colegas" class="field-label">Colegas de equipe (separados por vírgula)</label>
+              <input type="text" id="campo-colegas" class="input-field" aria-describedby="form-erro" placeholder="Ex.: Kellviny, Isabele, Thalyson, Fredson" />
+            </div>
+            <div class="form-field">
+              <label for="campo-papel" class="field-label">Seu papel no grupo</label>
+              <input type="text" id="campo-papel" class="input-field" aria-describedby="form-erro" placeholder="Ex.: Modelagem das classes de domínio" />
+            </div>
+          </div>
+
+          <p id="form-erro" class="erro-inline" role="alert"></p>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-tonal" data-fechar-modal="criar">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar atividade</button>
+          </div>
+        </form>
+
+        <!-- Formulário de Lembrete -->
+        <form id="form-lembrete" class="form-stack" hidden novalidate>
+          <div class="form-field">
+            <label for="campo-lembrete-workspace" class="field-label">Disciplina</label>
+            <select id="campo-lembrete-workspace" class="select-field"></select>
+          </div>
+
+          <div class="form-field">
+            <label for="campo-lembrete-titulo" class="field-label">Título</label>
+            <input type="text" id="campo-lembrete-titulo" class="input-field" required aria-describedby="form-lembrete-erro" placeholder="Ex.: Levar notebook configurado para o laboratório" />
+          </div>
+
+          <div class="form-field">
+            <label for="campo-lembrete-descricao" class="field-label">Descrição (opcional)</label>
+            <textarea id="campo-lembrete-descricao" class="textarea-field" rows="3" aria-describedby="form-lembrete-erro" placeholder="Detalhes importantes do aviso"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="campo-lembrete-etiqueta" class="field-label">Etiqueta</label>
+              <input type="text" id="campo-lembrete-etiqueta" class="input-field" required aria-describedby="form-lembrete-erro" placeholder="Ex.: Aviso de aula, Material" />
+            </div>
+
+            <div class="form-field">
+              <label for="campo-lembrete-data-aviso" class="field-label">Data do aviso (opcional)</label>
+              <input type="date" id="campo-lembrete-data-aviso" class="input-field" aria-describedby="form-lembrete-erro" />
+            </div>
+          </div>
+
+          <label class="form-checkbox-label">
+            <input type="checkbox" id="campo-lembrete-fixado" />
+            <span>Fixar no mural de lembretes</span>
+          </label>
+
+          <p id="form-lembrete-erro" class="erro-inline" role="alert"></p>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-tonal" data-fechar-modal="criar">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar lembrete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL DE CONFIRMAÇÃO EXPLÍCITA PARA EXCLUSÃO IRREVERSÍVEL
+         =================================================================== -->
+    <div id="modal-confirmar-exclusao" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar-exclusao">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="titulo-confirmar-exclusao" class="modal-title">Excluir item permanentemente?</h2>
+          <button type="button" id="btn-fechar-exclusao" class="icon-btn" aria-label="Fechar confirmação">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="detail-desc">
+          Você está prestes a remover <strong id="exclusao-item-titulo"></strong>. Essa ação não pode ser desfeita.
+        </p>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btn-cancelar-exclusao" class="btn btn-tonal">Cancelar</button>
+          <button type="button" id="btn-confirmar-exclusao" class="btn btn-danger-solid">Excluir permanentemente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slot de Toast (aria-live polite) -->
+    <div id="toast-slot" class="toast-slot" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./src/view/app.ts"></script>
   </body>
 </html>

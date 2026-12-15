@@ -23,11 +23,11 @@ npm install
 npm start
 ```
 
-O `npm start` sobe o servidor de desenvolvimento (Vite) e abre a aplicação no navegador.
+O `npm start` sobe o servidor de desenvolvimento (Parcel) e abre a aplicação no navegador.
 
 | Comando | O que faz |
 |---|---|
-| `npm start` | Servidor de desenvolvimento, abrindo o navegador |
+| `npm start` | Servidor de desenvolvimento (Parcel), abrindo o navegador |
 | `npm run typecheck` | Verificação de tipos com `strict: true`, sem `any` |
 | `npm run build` | Verifica os tipos e gera a versão de produção em `dist/` |
 
@@ -37,6 +37,7 @@ O `npm start` sobe o servidor de desenvolvimento (Vite) e abre a aplicação no 
 
 ```text
 FinalPoo/
+├── DESIGN-DIRECTION.md         # Direção visual (Material 3 Expressive) e UX
 ├── docs/
 │   ├── diagrama-classes.puml   # Diagrama de classes (PlantUML)
 │   └── diagrama-classes.png    # Imagem exportada do diagrama
@@ -53,7 +54,8 @@ FinalPoo/
 │   └── view/                   # CAMADA DE VISÃO: tela e eventos
 │       ├── app.ts              # Carrega os dados e chama o domínio
 │       ├── persistencia.ts     # Lê e grava no LocalStorage (converte dados ↔ objetos)
-│       └── styles.css
+│       ├── tokens.css          # Tokens semânticos em 3 camadas (Claro e Escuro)
+│       └── styles.css          # Layout responsivo e componentes M3 Expressive
 ├── dados-iniciais.json         # Cenário de demonstração (4 disciplinas de ADS)
 └── index.html
 ```
