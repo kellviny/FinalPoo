@@ -28,7 +28,6 @@ O `npm start` sobe o servidor de desenvolvimento (Vite) e abre a aplicação no 
 | Comando | O que faz |
 |---|---|
 | `npm start` | Servidor de desenvolvimento, abrindo o navegador |
-| `npm test` | Testes unitários do domínio (Vitest) |
 | `npm run typecheck` | Verificação de tipos com `strict: true`, sem `any` |
 | `npm run build` | Verifica os tipos e gera a versão de produção em `dist/` |
 
@@ -55,7 +54,6 @@ FinalPoo/
 │       ├── app.ts              # Carrega os dados e chama o domínio
 │       ├── persistencia.ts     # Lê e grava no LocalStorage (converte dados ↔ objetos)
 │       └── styles.css
-├── tests/                      # Testes unitários do domínio (Vitest)
 ├── dados-iniciais.json         # Cenário de demonstração (4 disciplinas de ADS)
 └── index.html
 ```
@@ -106,8 +104,8 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 |---|---|---|
 | Francisco Kellviny Cruz Feitosa | [@kellviny](https://github.com/kellviny) | Estrutura inicial do projeto (ambiente, camadas, esqueleto das classes), `dados-iniciais.json` e primeira versão da tela |
 | Isabele Rodrigues de Souza | [@isarodrr](https://github.com/isarodrr) | Arquivamento de lembretes, contadores e navegação do Painel Geral, ordenação e filtro por origem, edição de checklist e etapas, busca global e mural de fixados na tela |
-| Fredson Anderson Andrade Silva Medeiros | [@fredszn](https://github.com/fredszn) | `TrabalhoEmGrupo` (etapas e progresso), métricas do `Workspace`, contadores por período, lembretes fixados, formulário de atividades e testes de domínio |
-| Thalyson Whendell Silva Nascimento | [@ThalysonWh](https://github.com/ThalysonWh) | Validações de datas e de conclusão, regras de inclusão do `Workspace` e configuração dos testes (Vitest) |
+| Fredson Anderson Andrade Silva Medeiros | [@fredszn](https://github.com/fredszn) | `TrabalhoEmGrupo` (etapas e progresso), métricas do `Workspace`, contadores por período, lembretes fixados, formulário de atividades |
+| Thalyson Whendell Silva Nascimento | [@ThalysonWh](https://github.com/ThalysonWh) | Validações de datas e de conclusão, regras de inclusão do `Workspace` |
 
 ---
 
@@ -115,5 +113,5 @@ O diagrama está em [`docs/diagrama-classes.puml`](docs/diagrama-classes.puml) e
 
 1. Crie uma branch para a sua tarefa: `git checkout -b feat/nome-da-tarefa`
 2. Faça commits pequenos e objetivos, no padrão `tipo(escopo): descrição`.
-3. Antes de abrir o pull request, rode `npm run typecheck` e `npm test`.
+3. Antes de abrir o pull request, rode `npm run typecheck`.
 4. Se a mudança tocar o domínio, atualize o `docs/diagrama-classes.puml` no mesmo PR.
