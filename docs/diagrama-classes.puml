@@ -53,10 +53,6 @@ class OrigemAtividade <<type>> #F3E5F5 {
   "PROFESSOR" | "AUTOESTUDO"
 }
 
-class TipoItemSerializado <<type>> #F3E5F5 {
-  "ATIVIDADE_PRATICA" | "TRABALHO_GRUPO" | "LEMBRETE"
-}
-
 interface ItemChecklist #F3E5F5 {
   + descricao: string
   + feita: boolean
@@ -66,41 +62,6 @@ interface EtapaTrabalho #F3E5F5 {
   + titulo: string
   + responsavel: string
   + entregue: boolean
-}
-
-interface ItemSerializado #F3E5F5 {
-  + id: string
-  + tipo: TipoItemSerializado
-  + titulo: string
-  + descricao: string
-  + dataCriacao: string
-  + workspaceId: string
-  + dataLimite?: string
-  + concluida?: boolean
-  + dataConclusao?: string
-  + origem?: OrigemAtividade
-  + checklist?: ItemChecklist[]
-  + linkEntrega?: string
-  + colegasDeEquipe?: string[]
-  + papelDoAluno?: string
-  + etapas?: EtapaTrabalho[]
-  + dataAviso?: string
-  + fixado?: boolean
-  + etiqueta?: string
-  + arquivado?: boolean
-}
-
-interface WorkspaceSerializado #F3E5F5 {
-  + codigo: string
-  + nome: string
-  + professor: string
-  + salaOuLink?: string
-  + horario?: string
-  + itens: ItemSerializado[]
-}
-
-interface DadosIniciais #F3E5F5 {
-  + workspaces: WorkspaceSerializado[]
 }
 
 
@@ -309,11 +270,6 @@ AtividadePratica <|-right- TrabalhoEmGrupo
 AtividadePratica -down-> OrigemAtividade : origem
 AtividadePratica "1" *-down- "0..*" ItemChecklist : checklist >
 TrabalhoEmGrupo "1" *-down- "0..*" EtapaTrabalho : etapas >
-
-' --- Tipos de serialização (retorno de paraSerializado)
-DadosIniciais "1" *-down- "0..*" WorkspaceSerializado : workspaces >
-WorkspaceSerializado "1" *-down- "0..*" ItemSerializado : itens >
-ItemSerializado -right-> TipoItemSerializado : tipo
 
 ' --- Dependências (Workspace usa as duas classes como tipo de retorno)
 ' Ficam uma de cada lado do ItemAcademico para não cruzar a herança.
