@@ -72,48 +72,48 @@
     },
     {
       "codigo": "ADS0302",
-      "nome": "Banco de Dados II",
-      "professor": "Profa. Mariana Costa",
+      "nome": "Banco de Dados I",
+      "professor": "Prof. Wanderson de Vasconcelos",
       "salaOuLink": "Laboratório 01 - Bloco A",
       "horario": "Terça e Quinta, 19:00 - 20:40",
       "itens": [
         {
           "id": "bd-01",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Script de Stored Procedures e Triggers em PostgreSQL",
-          "descricao": "Criar triggers de auditoria para controle de estoque e testar transações concorrentes.",
+          "titulo": "Modelagem Entidade-Relacionamento e Script SQL de Criação",
+          "descricao": "Modelar o banco de uma loja (clientes, produtos, pedidos) em MER e criar as tabelas com chaves primárias e estrangeiras.",
           "dataCriacao": "2026-11-20T19:00:00-03:00",
           "workspaceId": "ADS0302",
           "dataLimite": "2026-12-03T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Criar tabelas de log", "feita": true },
-            { "descricao": "Implementar função trigger em PL/pgSQL", "feita": false }
+            { "descricao": "Desenhar o diagrama entidade-relacionamento", "feita": true },
+            { "descricao": "Escrever o script CREATE TABLE com chaves e restrições", "feita": false }
           ]
         },
         {
           "id": "bd-02",
           "tipo": "TRABALHO_GRUPO",
-          "titulo": "Otimização de Consultas e Índices",
-          "descricao": "Analisar plano de execução (EXPLAIN ANALYZE) em base com 500 mil registros.",
+          "titulo": "Consultas SQL com Junções e Agregações",
+          "descricao": "Elaborar consultas com JOIN, GROUP BY e HAVING sobre a base da loja e explicar o resultado de cada uma.",
           "dataCriacao": "2026-11-25T19:00:00-03:00",
           "workspaceId": "ADS0302",
           "dataLimite": "2026-12-12T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "colegasDeEquipe": ["Kellviny", "Lucas", "Beatriz"],
-          "papelDoAluno": "Criação dos índices compostos e medição de tempo",
+          "papelDoAluno": "Escrita das consultas com JOIN e agregação",
           "etapas": [
-            { "titulo": "Importar dataset de testes", "responsavel": "Lucas", "entregue": true },
-            { "titulo": "Criar índices B-Tree e medir ganho", "responsavel": "Kellviny", "entregue": false }
+            { "titulo": "Popular as tabelas com dados de teste", "responsavel": "Lucas", "entregue": true },
+            { "titulo": "Escrever e validar as consultas com JOIN e GROUP BY", "responsavel": "Kellviny", "entregue": false }
           ]
         },
         {
           "id": "bd-03",
           "tipo": "LEMBRETE",
-          "titulo": "Instalar pgAdmin 4 e Docker antes da aula prática",
-          "descricao": "Levar notebook configurado com container PostgreSQL 16 ativo.",
+          "titulo": "Instalar PostgreSQL e pgAdmin 4 antes da aula prática",
+          "descricao": "Levar notebook com o PostgreSQL instalado e um banco de teste criado.",
           "dataCriacao": "2026-11-18T08:00:00-03:00",
           "workspaceId": "ADS0302",
           "fixado": true,
@@ -123,8 +123,8 @@
     },
     {
       "codigo": "ADS0305",
-      "nome": "Engenharia de Software",
-      "professor": "Prof. Carlos Eduardo",
+      "nome": "Engenharia de Software I",
+      "professor": "Prof. Mayllon Veras",
       "salaOuLink": "Sala 12 - Bloco C",
       "horario": "Terça e Quinta, 20:50 - 22:30",
       "itens": [
@@ -175,45 +175,45 @@
     },
     {
       "codigo": "ADS0306",
-      "nome": "Redes de Computadores",
-      "professor": "Prof. Roberto Mendes",
-      "salaOuLink": "Laboratório de Redes - Bloco B",
+      "nome": "Estrutura de Dados I",
+      "professor": "Prof. Jonathas Jivago",
+      "salaOuLink": "Laboratório 02 - Bloco B",
       "horario": "Sexta-feira, 19:00 - 22:30",
       "itens": [
         {
           "id": "red-01",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Simulação de Sub-redes IPv4 no Cisco Packet Tracer",
-          "descricao": "Configurar roteamento estático e cálculo de máscara VLSM para 4 departamentos.",
+          "titulo": "Implementação de Lista Encadeada e Pilha em TypeScript",
+          "descricao": "Implementar inserção, remoção e busca em lista encadeada simples e uma pilha baseada nela.",
           "dataCriacao": "2026-11-18T19:00:00-03:00",
           "workspaceId": "ADS0306",
           "dataLimite": "2026-12-04T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Calcular tabela de sub-redes", "feita": true },
-            { "descricao": "Testar ping entre roteadores no Packet Tracer", "feita": false }
+            { "descricao": "Implementar a lista encadeada simples", "feita": true },
+            { "descricao": "Escrever testes para a pilha (push, pop, topo)", "feita": false }
           ]
         },
         {
           "id": "red-02",
           "tipo": "ATIVIDADE_PRATICA",
-          "titulo": "Prática de Captura de Pacotes HTTP/DNS no Wireshark",
-          "descricao": "Capturar handshake TCP de 3 vias e consultas DNS em ambiente controlado.",
+          "titulo": "Análise de Complexidade de Algoritmos de Busca e Ordenação",
+          "descricao": "Comparar busca linear e binária, bubble sort e merge sort, medindo o tempo em vetores grandes.",
           "dataCriacao": "2026-11-30T19:00:00-03:00",
           "workspaceId": "ADS0306",
           "dataLimite": "2026-12-11T23:59:00-03:00",
           "concluida": false,
           "origem": "PROFESSOR",
           "checklist": [
-            { "descricao": "Capturar pacotes SYN, SYN-ACK e ACK", "feita": false }
+            { "descricao": "Medir tempo de execução dos algoritmos com vetores de 10 mil itens", "feita": false }
           ]
         },
         {
           "id": "red-03",
           "tipo": "LEMBRETE",
-          "titulo": "Tabela de Portas TCP/UDP mais cobradas em prova",
-          "descricao": "Revisar portas 22 (SSH), 53 (DNS), 80 (HTTP), 443 (HTTPS) e 3306/5432.",
+          "titulo": "Notação Big-O mais cobrada em prova",
+          "descricao": "Revisar O(1), O(log n), O(n), O(n log n) e O(n²) com exemplos de cada estrutura.",
           "dataCriacao": "2026-11-25T11:00:00-03:00",
           "workspaceId": "ADS0306",
           "fixado": false,
